@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wedha Villa Demo — Luxury Private Pool Villas in Ubud, Bali</title>
+  <title>Wedha Hospitality Group — Multi-Property Luxury Booking Portal</title>
 
   <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -42,7 +42,27 @@
     /* Ensure external booking engine datepickers/popups are never clipped */
     .widget-safe-zone,
     .widget-safe-zone * {
-      overflow: visible !important;
+      overflow: visible;
+    }
+
+    /* Custom Scrollbar for Scrollable Property Dropdown */
+    .property-scroll-list {
+      overflow-y: auto !important;
+      max-height: 230px;
+    }
+    .property-scroll-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    .property-scroll-list::-webkit-scrollbar-track {
+      background: #F3EFEA;
+      border-radius: 8px;
+    }
+    .property-scroll-list::-webkit-scrollbar-thumb {
+      background: #D6D3D1;
+      border-radius: 8px;
+    }
+    .property-scroll-list::-webkit-scrollbar-thumb:hover {
+      background: #B45309;
     }
 
     @keyframes pulseBorder {
@@ -57,16 +77,42 @@
   </style>
 
   <!-- ===================================================================== -->
-  <!-- [INJECTION ZONE 1 - MAIN] TRIPLA BOOKING ENGINE CORE SDK              -->
+  <!-- [INJECTION ZONE 1 - DYNAMIC] TRIPLA MULTI-PROPERTY SDK LOADER         -->
+  <!-- Automatically loads the selected property's Tripla Bot Code           -->
   <!-- ===================================================================== -->
-  <script async src="https://tripla.jp/sdk/javascript/tripla.min.js" data-triplabot-code="0196ee07-8a09-77db-8b97-f6933e8c5980"></script>
+  <script>
+    (function loadDynamicTriplaSDK() {
+      const PROPERTIES = {
+        '0196ee07-8a09-77db-8b97-f6933e8c5980': 'Wedha Villa Demo',
+        '019730a8-3441-7a61-b643-cce1ac4bd7bf': 'Caza Liza by the Sea',
+        '019aa46a-17d1-78de-8dc9-61417ee7e5c3': 'Caroline Luxe Villas'
+      };
+
+      const DEFAULT_PROPERTY_CODE = '0196ee07-8a09-77db-8b97-f6933e8c5980';
+      const urlParams = new URLSearchParams(window.location.search);
+      const requestedCode = urlParams.get('property_code');
+
+      // Validate requested code against known properties, fallback to default
+      const activeBotCode = (requestedCode && PROPERTIES[requestedCode])
+        ? requestedCode
+        : DEFAULT_PROPERTY_CODE;
+
+      window.__ACTIVE_TRIPLA_CODE__ = activeBotCode;
+
+      const sdkScript = document.createElement('script');
+      sdkScript.async = true;
+      sdkScript.src = 'https://tripla.jp/sdk/javascript/tripla.min.js';
+      sdkScript.setAttribute('data-triplabot-code', activeBotCode);
+      document.head.appendChild(sdkScript);
+    })();
+  </script>
   <!-- ===================================================================== -->
 </head>
 <body class="bg-ivory text-charcoal font-sans antialiased selection:bg-gold selection:text-white">
 
   <!-- Top Announcement Bar -->
   <div class="bg-charcoal text-stone-200 text-xs py-2 px-4 text-center tracking-wider uppercase">
-    Book Direct &amp; Enjoy Complimentary Daily Breakfast + Airport Pick-Up &bull; <span class="text-amber-400 font-semibold">Best Rate Guaranteed</span>
+    Book Direct Across Our Collection &amp; Enjoy Exclusive Member Perks &bull; <span class="text-amber-400 font-semibold">Best Rate Guaranteed</span>
   </div>
 
   <!-- Sticky Navigation Bar (z-40 so booking engine modals stay on top) -->
@@ -76,23 +122,23 @@
         <!-- Brand Logo -->
         <a href="#" class="flex items-center gap-3 group">
           <div class="w-10 h-10 rounded-full bg-gold/10 border border-gold/30 flex items-center justify-center text-gold group-hover:bg-gold group-hover:text-white transition">
-            <i class="fa-solid fa-leaf text-sm"></i>
+            <i class="fa-solid fa-compass text-sm"></i>
           </div>
           <div>
             <span class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-charcoal block leading-none">
-              Wedha Villa
+              Wedha Collection
             </span>
             <span class="text-[10px] uppercase tracking-[0.25em] text-stone-500 font-semibold">
-              Demo Sanctuary &bull; Bali
+              Multi-Property Resorts &amp; Villas
             </span>
           </div>
         </a>
 
         <!-- Desktop Navigation -->
         <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-stone-600">
-          <a href="#villas" class="hover:text-gold transition">Private Villas</a>
-          <a href="#amenities" class="hover:text-gold transition">Amenities</a>
-          <a href="#location" class="hover:text-gold transition">Location</a>
+          <a href="#properties" class="hover:text-gold transition">Our Properties</a>
+          <a href="#amenities" class="hover:text-gold transition">Signature Perks</a>
+          <a href="#location" class="hover:text-gold transition">Reservations</a>
         </nav>
 
         <!-- Primary CTA -->
@@ -119,9 +165,9 @@
 
     <!-- Mobile Dropdown Menu -->
     <div id="mobile-menu" class="hidden md:hidden bg-ivory border-b border-stone-200 px-6 py-4 space-y-3 text-sm font-medium text-stone-700">
-      <a href="#villas" class="block py-1.5 hover:text-gold">Private Villas</a>
-      <a href="#amenities" class="block py-1.5 hover:text-gold">Amenities</a>
-      <a href="#location" class="block py-1.5 hover:text-gold">Location</a>
+      <a href="#properties" class="block py-1.5 hover:text-gold">Our Properties</a>
+      <a href="#amenities" class="block py-1.5 hover:text-gold">Signature Perks</a>
+      <a href="#location" class="block py-1.5 hover:text-gold">Reservations</a>
     </div>
   </header>
 
@@ -131,7 +177,7 @@
     <div class="relative h-[540px] sm:h-[600px] w-full overflow-hidden bg-stone-900">
       <img
         src="https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=1920&q=80"
-        alt="Wedha Villa Demo Infinity Pool & Tropical Sanctuary"
+        alt="Wedha Collection Luxury Villas & Coastal Sanctuaries"
         onerror="this.style.display='none'"
         class="w-full h-full object-cover object-center opacity-85 scale-105 transition-transform duration-1000"
       />
@@ -141,18 +187,18 @@
       <!-- Hero Copy -->
       <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-4 pb-24">
         <span class="inline-block px-3.5 py-1 mb-4 text-xs font-semibold tracking-[0.2em] uppercase text-amber-300 bg-black/40 backdrop-blur-sm border border-amber-300/30 rounded-full">
-          Ubud Tropical Sanctuary
+          Curated Luxury Destinations
         </span>
         <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-white max-w-4xl leading-tight drop-shadow">
-          Where Timeless Balinese Serenity Meets Modern Luxury
+          Choose Your Sanctuary, Seamlessly
         </h1>
         <p class="mt-4 text-stone-200 text-base sm:text-lg max-w-2xl font-light">
-          Discover secluded private pool villas overlooking lush emerald valleys at Wedha Villa Demo.
+          Select a destination from our boutique portfolio and unlock instant direct rates powered by Tripla.
         </p>
       </div>
     </div>
 
-    <!-- Floating Booking Widget Container -->
+    <!-- Floating Multi-Property Booking Widget Container -->
     <div id="booking-widget-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 sm:-mt-28 relative z-30 widget-safe-zone">
       <div
         id="booking-widget-card"
@@ -160,70 +206,101 @@
       >
         <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-stone-100">
           <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-gold">
-            <i class="fa-solid fa-calendar-check"></i>
-            <span>Online Reservation &amp; Instant Confirmation</span>
+            <i class="fa-solid fa-hotel"></i>
+            <span>Multi-Property Direct Reservation</span>
           </div>
-          <span class="text-xs text-stone-400">
+          <span id="active-property-badge" class="text-xs text-stone-500 font-medium">
             Powered by Tripla Booking Engine
           </span>
         </div>
 
         <!-- ===================================================================== -->
-        <!-- TRIPLA CUSTOM SEARCH BAR INJECTION ZONE                               -->
+        <!-- TRIPLA MULTI-PROPERTY SEARCH BAR                                      -->
         <!-- ===================================================================== -->
         <div id="booking-engine-slot" class="w-full widget-safe-zone">
           <form onsubmit="handleTriplaSearch(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end">
-            <!-- Check-In Date -->
-            <div class="lg:col-span-3">
+
+            <!-- 1. Scrollable Property Selector Dropdown (3 Cols) -->
+            <div class="sm:col-span-2 lg:col-span-3 relative" id="property-dropdown-wrapper">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+                Select Property
+              </label>
+              <input type="hidden" id="selected-property-code" value="" />
+
+              <!-- Dropdown Trigger Button -->
+              <button
+                type="button"
+                id="property-dropdown-btn"
+                onclick="togglePropertyDropdown()"
+                aria-expanded="false"
+                class="w-full bg-white border border-stone-300 hover:border-gold focus:border-gold focus:ring-2 focus:ring-gold/20 rounded-lg px-3.5 py-2.5 text-sm text-left flex items-center justify-between gap-2 outline-none transition cursor-pointer h-[42px]"
+              >
+                <span class="flex items-center gap-2 truncate">
+                  <i class="fa-solid fa-location-dot text-gold text-xs shrink-0"></i>
+                  <span id="property-dropdown-label" class="truncate text-stone-400 font-medium">Choose a property...</span>
+                </span>
+                <i id="property-dropdown-chevron" class="fa-solid fa-chevron-down text-stone-400 text-xs transition-transform duration-200 shrink-0"></i>
+              </button>
+
+              <!-- Scrollable Dropdown Menu Panel -->
+              <div
+                id="property-dropdown-menu"
+                class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-stone-200 rounded-xl shadow-2xl z-50 py-1.5"
+              >
+                <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-400 border-b border-stone-100">
+                  Available Properties (Scroll to view)
+                </div>
+                <div id="property-options-container" class="property-scroll-list divide-y divide-stone-100">
+                  <!-- Options injected dynamically by JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Check-In Date (2 Cols) -->
+            <div class="lg:col-span-2">
               <label for="preview-checkin" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1.5">
                 Check-In Date
               </label>
-              <div class="relative">
-                <input
-                  type="date"
-                  id="preview-checkin"
-                  required
-                  class="w-full bg-white border border-stone-300 focus:border-gold focus:ring-2 focus:ring-gold/20 rounded-lg px-3.5 py-2.5 text-sm text-stone-800 outline-none transition"
-                />
-              </div>
+              <input
+                type="date"
+                id="preview-checkin"
+                required
+                class="w-full bg-white border border-stone-300 focus:border-gold focus:ring-2 focus:ring-gold/20 rounded-lg px-3 py-2.5 text-sm text-stone-800 outline-none transition h-[42px]"
+              />
             </div>
 
-            <!-- Check-Out Date -->
-            <div class="lg:col-span-3">
+            <!-- 3. Check-Out Date (2 Cols) -->
+            <div class="lg:col-span-2">
               <label for="preview-checkout" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1.5">
                 Check-Out Date
               </label>
-              <div class="relative">
-                <input
-                  type="date"
-                  id="preview-checkout"
-                  required
-                  class="w-full bg-white border border-stone-300 focus:border-gold focus:ring-2 focus:ring-gold/20 rounded-lg px-3.5 py-2.5 text-sm text-stone-800 outline-none transition"
-                />
-              </div>
+              <input
+                type="date"
+                id="preview-checkout"
+                required
+                class="w-full bg-white border border-stone-300 focus:border-gold focus:ring-2 focus:ring-gold/20 rounded-lg px-3 py-2.5 text-sm text-stone-800 outline-none transition h-[42px]"
+              />
             </div>
 
-            <!-- Person (Pax Count Only) -->
-            <div class="lg:col-span-2">
+            <!-- 4. Person / Pax Count (1.5 -> 1 Col or 2 Cols) -->
+            <div class="lg:col-span-1">
               <label for="preview-guests" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1.5">
                 Person
               </label>
-              <div class="relative">
-                <select
-                  id="preview-guests"
-                  class="w-full bg-white border border-stone-300 focus:border-gold focus:ring-2 focus:ring-gold/20 rounded-lg px-3 py-2.5 text-sm text-stone-800 outline-none transition cursor-pointer"
-                >
-                  <option value="1">1 Person</option>
-                  <option value="2" selected>2 Persons</option>
-                  <option value="3">3 Persons</option>
-                  <option value="4">4 Persons</option>
-                  <option value="5">5 Persons</option>
-                  <option value="6">6 Persons</option>
-                </select>
-              </div>
+              <select
+                id="preview-guests"
+                class="w-full bg-white border border-stone-300 focus:border-gold focus:ring-2 focus:ring-gold/20 rounded-lg px-2.5 py-2.5 text-sm text-stone-800 outline-none transition cursor-pointer h-[42px]"
+              >
+                <option value="1">1 Pax</option>
+                <option value="2" selected>2 Pax</option>
+                <option value="3">3 Pax</option>
+                <option value="4">4 Pax</option>
+                <option value="5">5 Pax</option>
+                <option value="6">6 Pax</option>
+              </select>
             </div>
 
-            <!-- Coupon Code Field -->
+            <!-- 5. Coupon Code Field (2 Cols) -->
             <div class="lg:col-span-2">
               <label for="preview-coupon" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1.5">
                 Coupon Code
@@ -234,13 +311,13 @@
                   id="preview-coupon"
                   placeholder="Optional code"
                   autocomplete="off"
-                  class="w-full bg-white border border-stone-300 focus:border-gold focus:ring-2 focus:ring-gold/20 rounded-lg pl-3.5 pr-9 py-2.5 text-sm uppercase tracking-wider text-stone-800 placeholder:normal-case placeholder:tracking-normal placeholder:text-stone-400 outline-none transition"
+                  class="w-full bg-white border border-stone-300 focus:border-gold focus:ring-2 focus:ring-gold/20 rounded-lg pl-3 pr-8 py-2.5 text-sm uppercase tracking-wider text-stone-800 placeholder:normal-case placeholder:tracking-normal placeholder:text-stone-400 outline-none transition h-[42px]"
                 />
                 <i class="fa-solid fa-ticket text-gold/80 text-xs absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
               </div>
             </div>
 
-            <!-- Submit CTA -->
+            <!-- 6. Submit CTA (2 Cols) -->
             <div class="sm:col-span-2 lg:col-span-2">
               <button
                 type="submit"
@@ -250,49 +327,56 @@
                 <i class="fa-solid fa-arrow-right text-xs"></i>
               </button>
             </div>
+
           </form>
+
+          <!-- Validation Inline Alert (Shown if user submits without choosing a property) -->
+          <div id="property-validation-msg" class="hidden mt-3 text-xs font-medium text-red-600 flex items-center gap-1.5">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span>Please select a property from the dropdown before checking rates.</span>
+          </div>
         </div>
         <!-- ===================================================================== -->
       </div>
     </div>
   </section>
 
-  <!-- Private Villas Showcase Section -->
-  <section id="villas" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-24">
+  <!-- Properties Portfolio Showcase Section -->
+  <section id="properties" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-24">
     <div class="text-center max-w-2xl mx-auto mb-14">
-      <span class="text-xs font-bold uppercase tracking-[0.2em] text-gold">Accommodations</span>
+      <span class="text-xs font-bold uppercase tracking-[0.2em] text-gold">Our Portfolio</span>
       <h2 class="font-serif text-3xl sm:text-4xl font-bold text-charcoal mt-2">
-        Signature Private Pool Villas
+        Discover Our Signature Properties
       </h2>
       <p class="text-stone-600 mt-3 text-sm sm:text-base">
-        Each sanctuary is thoughtfully crafted with natural teakwood, handcrafted stone, and panoramic jungle vistas.
+        Click any property below to launch its dedicated Tripla reservation engine with your selected dates.
       </p>
     </div>
 
-    <!-- 3-Column Villa Grid -->
+    <!-- 3-Column Property Grid -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-      <!-- Villa Card 1 -->
+      <!-- Property Card 1: Wedha Villa Demo -->
       <article class="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-stone-200/70 transition flex flex-col">
         <div class="relative h-64 bg-stone-200 overflow-hidden">
           <img
             src="https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=900&q=80"
-            alt="One-Bedroom Garden Pool Villa"
+            alt="Wedha Villa Demo"
             onerror="this.style.display='none'"
             class="w-full h-full object-cover hover:scale-105 transition duration-500"
           />
           <span class="absolute top-4 left-4 bg-white/95 backdrop-blur-sm text-charcoal text-xs font-semibold px-3 py-1 rounded-full shadow-sm">
-            120 sqm &bull; 2 Guests
+            Ubud &bull; Jungle Sanctuary
           </span>
         </div>
         <div class="p-6 flex-1 flex flex-col justify-between">
           <div>
-            <h3 class="font-serif text-xl font-bold text-charcoal">One-Bedroom Garden Pool Villa</h3>
+            <h3 class="font-serif text-xl font-bold text-charcoal">Wedha Villa Demo</h3>
             <p class="text-stone-600 text-sm mt-2 leading-relaxed">
-              Surrounded by fragrant tropical gardens with a private plunge pool, outdoor rain shower, and king-size canopy bed.
+              Secluded private pool villas nestled in lush Ubud valleys with handcrafted teak architecture and daily floating breakfast.
             </p>
             <div class="flex flex-wrap gap-2 mt-4 text-xs text-stone-500">
-              <span class="bg-sand px-2.5 py-1 rounded-md"><i class="fa-solid fa-water-ladder text-gold mr-1"></i>Private Pool</span>
-              <span class="bg-sand px-2.5 py-1 rounded-md"><i class="fa-solid fa-mug-hot text-gold mr-1"></i>Breakfast Included</span>
+              <span class="bg-sand px-2.5 py-1 rounded-md"><i class="fa-solid fa-water-ladder text-gold mr-1"></i>Private Pools</span>
+              <span class="bg-sand px-2.5 py-1 rounded-md"><i class="fa-solid fa-leaf text-gold mr-1"></i>Ubud Valley</span>
             </div>
           </div>
           <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-between">
@@ -301,80 +385,78 @@
               <span class="text-lg font-bold text-charcoal">$280</span>
               <span class="text-xs text-stone-500">/ night</span>
             </div>
-            <!-- Tripla Room Deep Link: 1BRGPV -->
             <button
               type="button"
-              onclick="openTriplaRoom('1BRGPV')"
+              onclick="redirectToTriplaProperty('0196ee07-8a09-77db-8b97-f6933e8c5980')"
               class="text-sm font-semibold text-gold hover:text-gold-dark flex items-center gap-1.5 cursor-pointer"
             >
-              <span>Select Dates</span>
+              <span>Book Property</span>
               <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
             </button>
           </div>
         </div>
       </article>
 
-      <!-- Villa Card 2 -->
+      <!-- Property Card 2: Caza Liza by the Sea -->
       <article class="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-stone-200/70 transition flex flex-col">
         <div class="relative h-64 bg-stone-200 overflow-hidden">
           <img
             src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=900&q=80"
-            alt="Two-Bedroom Valley View Villa"
+            alt="Caza Liza by the Sea"
             onerror="this.style.display='none'"
             class="w-full h-full object-cover hover:scale-105 transition duration-500"
           />
           <span class="absolute top-4 left-4 bg-gold text-white text-xs font-semibold px-3 py-1 rounded-full shadow-sm">
-            Most Popular &bull; 4 Guests
+            Oceanfront &bull; Coastal Retreat
           </span>
         </div>
         <div class="p-6 flex-1 flex flex-col justify-between">
           <div>
-            <h3 class="font-serif text-xl font-bold text-charcoal">Two-Bedroom Valley View Villa</h3>
+            <h3 class="font-serif text-xl font-bold text-charcoal">Caza Liza by the Sea</h3>
             <p class="text-stone-600 text-sm mt-2 leading-relaxed">
-              Expansive dual-suite layout featuring an infinity-edge pool hovering above the river valley and private dining pavilion.
+              Bespoke beachfront suites offering uninterrupted sunset panoramas, private coastal terraces, and curated seaside dining.
             </p>
             <div class="flex flex-wrap gap-2 mt-4 text-xs text-stone-500">
-              <span class="bg-sand px-2.5 py-1 rounded-md"><i class="fa-solid fa-mountain-sun text-gold mr-1"></i>Valley View</span>
-              <span class="bg-sand px-2.5 py-1 rounded-md"><i class="fa-solid fa-bed text-gold mr-1"></i>2 King Suites</span>
+              <span class="bg-sand px-2.5 py-1 rounded-md"><i class="fa-solid fa-umbrella-beach text-gold mr-1"></i>Beachfront</span>
+              <span class="bg-sand px-2.5 py-1 rounded-md"><i class="fa-solid fa-sun text-gold mr-1"></i>Sunset Deck</span>
             </div>
           </div>
           <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-between">
             <div>
               <span class="text-xs text-stone-400 block">Starting from</span>
-              <span class="text-lg font-bold text-charcoal">$450</span>
+              <span class="text-lg font-bold text-charcoal">$340</span>
               <span class="text-xs text-stone-500">/ night</span>
             </div>
-            <!-- Tripla Room Deep Link: 2BRVVV -->
             <button
               type="button"
-              onclick="openTriplaRoom('2BRVVV')"
+              onclick="redirectToTriplaProperty('019730a8-3441-7a61-b643-cce1ac4bd7bf')"
               class="text-sm font-semibold text-gold hover:text-gold-dark flex items-center gap-1.5 cursor-pointer"
             >
-              <span>Select Dates</span>
+              <span>Book Property</span>
               <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
             </button>
           </div>
         </div>
       </article>
 
-      <!-- Villa Card 3 -->
+      <!-- Property Card 3: Caroline Luxe Villas -->
       <article class="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-stone-200/70 transition flex flex-col">
         <div class="relative h-64 bg-stone-200 overflow-hidden">
           <img
             src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=900&q=80"
-            alt="Royal Cliff Infinity Residence"
+            alt="Caroline Luxe Villas"
             onerror="this.style.display='none'"
             class="w-full h-full object-cover hover:scale-105 transition duration-500"
           />
           <span class="absolute top-4 left-4 bg-white/95 backdrop-blur-sm text-charcoal text-xs font-semibold px-3 py-1 rounded-full shadow-sm">
-            340 sqm &bull; 6 Guests
+            Flagship &bull; Private Estates
           </span>
         </div>
         <div class="p-6 flex-1 flex flex-col justify-between">
           <div>
-            <h3 class="font-serif text-xl font-bold text-charcoal">Royal Cliff Infinity Residence</h3>
+            <h3 class="font-serif text-xl font-bold text-charcoal">Caroline Luxe Villas</h3>
             <p class="text-stone-600 text-sm mt-2 leading-relaxed">
-              Our flagship three-bedroom estate with a 15-meter heated infinity pool, private spa room, and 24-hour dedicated butler.
+              Ultra-private architectural residences with heated infinity pools, dedicated 24-hour butler service, and private wellness spas.
             </p>
             <div class="flex flex-wrap gap-2 mt-4 text-xs text-stone-500">
               <span class="bg-sand px-2.5 py-1 rounded-md"><i class="fa-solid fa-bell-concierge text-gold mr-1"></i>24/7 Butler</span>
@@ -384,16 +466,15 @@
           <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-between">
             <div>
               <span class="text-xs text-stone-400 block">Starting from</span>
-              <span class="text-lg font-bold text-charcoal">$790</span>
+              <span class="text-lg font-bold text-charcoal">$520</span>
               <span class="text-xs text-stone-500">/ night</span>
             </div>
-            <!-- Tripla Room Deep Link: RCIR -->
             <button
               type="button"
-              onclick="openTriplaRoom('RCIR')"
+              onclick="redirectToTriplaProperty('019aa46a-17d1-78de-8dc9-61417ee7e5c3')"
               class="text-sm font-semibold text-gold hover:text-gold-dark flex items-center gap-1.5 cursor-pointer"
             >
-              <span>Select Dates</span>
+              <span>Book Property</span>
               <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
             </button>
           </div>
@@ -446,14 +527,14 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-12 border-b border-stone-700/80">
         <div>
-          <span class="font-serif text-2xl font-bold text-white block">Wedha Villa Demo</span>
+          <span class="font-serif text-2xl font-bold text-white block">Wedha Collection</span>
           <p class="text-sm text-stone-400 mt-3 leading-relaxed">
-            A boutique luxury villa testbed environment designed for seamless direct booking engine integration and reservation testing.
+            A multi-property luxury hospitality portal integrated with Tripla Booking Engine for seamless cross-property reservations.
           </p>
         </div>
 
         <div>
-          <h4 class="text-xs font-bold uppercase tracking-widest text-amber-400 mb-3">Sanctuary Address</h4>
+          <h4 class="text-xs font-bold uppercase tracking-widest text-amber-400 mb-3">Corporate Office</h4>
           <p class="text-sm text-stone-300 leading-relaxed">
             Jalan Raya Sanggingan No. 88, Kedewatan<br />
             Ubud, Gianyar, Bali 80571 — Indonesia
@@ -461,16 +542,16 @@
         </div>
 
         <div>
-          <h4 class="text-xs font-bold uppercase tracking-widest text-amber-400 mb-3">Direct Reservations</h4>
+          <h4 class="text-xs font-bold uppercase tracking-widest text-amber-400 mb-3">Central Reservations</h4>
           <ul class="space-y-2 text-sm text-stone-300">
             <li><i class="fa-solid fa-phone text-amber-400 mr-2"></i>+62 361 555 0199</li>
-            <li><i class="fa-solid fa-envelope text-amber-400 mr-2"></i>reservations@wedhavillademo.com</li>
+            <li><i class="fa-solid fa-envelope text-amber-400 mr-2"></i>reservations@wedhacollection.com</li>
           </ul>
         </div>
       </div>
 
       <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-stone-500 gap-4">
-        <p>&copy; 2026 Wedha Villa Demo. All Rights Reserved. (Staging &amp; Widget Test Environment)</p>
+        <p>&copy; 2026 Wedha Hospitality Collection. All Rights Reserved.</p>
         <div class="flex items-center gap-5">
           <a href="#" class="hover:text-stone-300 transition">Privacy Policy</a>
           <a href="#" class="hover:text-stone-300 transition">Terms of Stay</a>
@@ -480,9 +561,28 @@
   </footer>
 
   <!-- ===================================================================== -->
-  <!-- JAVASCRIPT: UI INTERACTION & TRIPLA ENGINE INTEGRATION LOGIC          -->
+  <!-- JAVASCRIPT: MULTI-PROPERTY DROPDOWN & TRIPLA REDIRECT ENGINE          -->
   <!-- ===================================================================== -->
   <script>
+    // 1. MASTER PROPERTY DIRECTORY (Add more properties here anytime)
+    const PROPERTY_LIST = [
+      {
+        code: '0196ee07-8a09-77db-8b97-f6933e8c5980',
+        name: 'Wedha Villa Demo',
+        location: 'Ubud, Bali'
+      },
+      {
+        code: '019730a8-3441-7a61-b643-cce1ac4bd7bf',
+        name: 'Caza Liza by the Sea',
+        location: 'Coastal Oceanfront'
+      },
+      {
+        code: '019aa46a-17d1-78de-8dc9-61417ee7e5c3',
+        name: 'Caroline Luxe Villas',
+        location: 'Private Luxury Estate'
+      }
+    ];
+
     // Mobile menu toggle
     const mobileMenuBtn = document.getElementById('mobile-menu-btn');
     const mobileMenu = document.getElementById('mobile-menu');
@@ -492,7 +592,94 @@
       });
     }
 
-    // Initialize Dates (Tomorrow & +3 Days)
+    // 2. RENDER SCROLLABLE PROPERTY DROPDOWN OPTIONS
+    function renderPropertyOptions() {
+      const container = document.getElementById('property-options-container');
+      if (!container) return;
+
+      container.innerHTML = PROPERTY_LIST.map((prop) => `
+        <button
+          type="button"
+          onclick="selectProperty('${prop.code}')"
+          data-prop-code="${prop.code}"
+          class="property-option-item w-full text-left px-3.5 py-2.5 hover:bg-amber-50/80 transition flex items-center justify-between gap-2 cursor-pointer"
+        >
+          <div>
+            <span class="block text-sm font-semibold text-charcoal">${prop.name}</span>
+            <span class="block text-[11px] text-stone-400">${prop.location}</span>
+          </div>
+          <i class="fa-solid fa-check text-gold text-xs hidden check-icon"></i>
+        </button>
+      `).join('');
+    }
+
+    function togglePropertyDropdown() {
+      const menu = document.getElementById('property-dropdown-menu');
+      const btn = document.getElementById('property-dropdown-btn');
+      const chevron = document.getElementById('property-dropdown-chevron');
+      if (!menu || !btn) return;
+
+      const isHidden = menu.classList.contains('hidden');
+      if (isHidden) {
+        menu.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        if (chevron) chevron.classList.add('rotate-180');
+      } else {
+        closePropertyDropdown();
+      }
+    }
+
+    function closePropertyDropdown() {
+      const menu = document.getElementById('property-dropdown-menu');
+      const btn = document.getElementById('property-dropdown-btn');
+      const chevron = document.getElementById('property-dropdown-chevron');
+      if (menu) menu.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      if (chevron) chevron.classList.remove('rotate-180');
+    }
+
+    function selectProperty(code, keepClosed = false) {
+      const prop = PROPERTY_LIST.find((p) => p.code === code);
+      if (!prop) return;
+
+      const hiddenInput = document.getElementById('selected-property-code');
+      const label = document.getElementById('property-dropdown-label');
+      const validationMsg = document.getElementById('property-validation-msg');
+      const btn = document.getElementById('property-dropdown-btn');
+
+      if (hiddenInput) hiddenInput.value = prop.code;
+      if (label) {
+        label.textContent = prop.name;
+        label.classList.remove('text-stone-400');
+        label.classList.add('text-charcoal', 'font-semibold');
+      }
+      if (validationMsg) validationMsg.classList.add('hidden');
+      if (btn) btn.classList.remove('border-red-500');
+
+      // Highlight active check icon inside dropdown list
+      document.querySelectorAll('.property-option-item').forEach((item) => {
+        const icon = item.querySelector('.check-icon');
+        if (item.getAttribute('data-prop-code') === prop.code) {
+          item.classList.add('bg-amber-50/60');
+          if (icon) icon.classList.remove('hidden');
+        } else {
+          item.classList.remove('bg-amber-50/60');
+          if (icon) icon.classList.add('hidden');
+        }
+      });
+
+      if (!keepClosed) closePropertyDropdown();
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      const wrapper = document.getElementById('property-dropdown-wrapper');
+      if (wrapper && !wrapper.contains(e.target)) {
+        closePropertyDropdown();
+      }
+    });
+
+    // 3. INITIALIZE DATES (Tomorrow & +3 Days)
     (function initPreviewDates() {
       const checkinInput = document.getElementById('preview-checkin');
       const checkoutInput = document.getElementById('preview-checkout');
@@ -508,7 +695,6 @@
 
       checkinInput.min = formatISO(today);
 
-      // Only set default if URL params don't have it (handled in DOMContentLoaded below)
       if (!window.location.search.includes('checkin')) {
         checkinInput.value = formatISO(tomorrow);
         checkoutInput.value = formatISO(checkoutDay);
@@ -537,36 +723,30 @@
       }
       if (widgetCard) {
         widgetCard.classList.remove('widget-highlight');
-        void widgetCard.offsetWidth; // trigger reflow
+        void widgetCard.offsetWidth;
         widgetCard.classList.add('widget-highlight');
       }
     }
 
-    // MAP PERSON COUNT TO TRIPLA ROOMS ARRAY (Mode 1: No Kids / Bed Sharing)
+    // 4. MAP PERSON COUNT TO TRIPLA ROOMS ARRAY (Mode 1: No Kids / Bed Sharing)
     function getTriplaRoomsParam(personValue) {
       const count = parseInt(personValue, 10) || 2;
       const roomsParam = JSON.stringify([{ adults: count }]);
       return encodeURIComponent(roomsParam);
     }
 
-    // MAIN SEARCH BAR SUBMIT HANDLER
-    function handleTriplaSearch(event) {
-      event.preventDefault();
-
+    // 5. CORE REDIRECT BUILDER TO TRIPLA BOOKING ENGINE
+    function redirectToTriplaProperty(propertyCode) {
       const checkinRaw = document.getElementById('preview-checkin').value;
       const checkoutRaw = document.getElementById('preview-checkout').value;
       const personRaw = document.getElementById('preview-guests').value;
       const couponRaw = document.getElementById('preview-coupon').value.trim();
 
-      // Convert format from HTML5 YYYY-MM-DD to Tripla YYYY/MM/DD
       const checkin = checkinRaw.replace(/-/g, '/');
       const checkout = checkoutRaw.replace(/-/g, '/');
-
-      // Get JSON mapped person count
       const roomsParam = getTriplaRoomsParam(personRaw);
 
-      // Build URL with parameters
-      let triplaUrl = window.location.pathname + '?tripla_booking_widget_open=search';
+      let triplaUrl = `${window.location.pathname}?property_code=${encodeURIComponent(propertyCode)}&tripla_booking_widget_open=search`;
 
       if (checkin && checkout) {
         triplaUrl += `&checkin=${checkin}&checkout=${checkout}`;
@@ -578,38 +758,43 @@
         triplaUrl += `&coupon_code=${encodeURIComponent(couponRaw)}`;
       }
 
-      // Trigger Tripla by rewriting URL (Tripla SDK auto-catches this)
       window.location.href = triplaUrl;
     }
 
-    // ROOM CARD SELECT DATES HANDLER (DEEP LINKING)
-    function openTriplaRoom(roomCode) {
-      // Pick up values if guest already filled them in the top bar
-      const checkinRaw = document.getElementById('preview-checkin').value;
-      const checkoutRaw = document.getElementById('preview-checkout').value;
-      const personRaw = document.getElementById('preview-guests').value;
-      const couponRaw = document.getElementById('preview-coupon').value.trim();
+    // MAIN SEARCH BAR SUBMIT HANDLER
+    function handleTriplaSearch(event) {
+      event.preventDefault();
 
-      let triplaUrl = window.location.pathname + `?tripla_booking_widget_open=search&room_type_code=${roomCode}`;
-
-      if (checkinRaw && checkoutRaw) {
-        triplaUrl += `&checkin=${checkinRaw.replace(/-/g, '/')}&checkout=${checkoutRaw.replace(/-/g, '/')}`;
+      const propertyCode = document.getElementById('selected-property-code').value;
+      if (!propertyCode) {
+        const validationMsg = document.getElementById('property-validation-msg');
+        const btn = document.getElementById('property-dropdown-btn');
+        if (validationMsg) validationMsg.classList.remove('hidden');
+        if (btn) btn.classList.add('border-red-500');
+        togglePropertyDropdown();
+        return;
       }
 
-      if (couponRaw) {
-        triplaUrl += `&coupon_code=${encodeURIComponent(couponRaw)}`;
-      }
-
-      // Add rooms parameter based on Person selection
-      triplaUrl += `&rooms=${getTriplaRoomsParam(personRaw)}`;
-
-      // Trigger Tripla
-      window.location.href = triplaUrl;
+      redirectToTriplaProperty(propertyCode);
     }
 
-    // AUTO-FILL UI FROM URL PARAMS (So if page reloads with Tripla open, UI matches)
+    // 6. HYDRATE UI FROM URL PARAMS ON LOAD
     window.addEventListener('DOMContentLoaded', () => {
+      renderPropertyOptions();
+
       const params = new URLSearchParams(window.location.search);
+
+      // Sync selected property if present in URL
+      if (params.has('property_code')) {
+        const codeFromUrl = params.get('property_code');
+        selectProperty(codeFromUrl, true);
+        const prop = PROPERTY_LIST.find((p) => p.code === codeFromUrl);
+        const badge = document.getElementById('active-property-badge');
+        if (prop && badge) {
+          badge.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>Active Engine: <strong class="text-charcoal">${prop.name}</strong>`;
+        }
+      }
+
       if (params.has('coupon_code')) {
         document.getElementById('preview-coupon').value = params.get('coupon_code');
       }

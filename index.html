@@ -82,6 +82,16 @@
     .widget-highlight {
       animation: pulseBorder 1.2s ease-out 2;
     }
+
+    @keyframes indeterminateProgress {
+      0% { transform: translateX(-100%); }
+      50% { transform: translateX(0%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .animate-progress-bar {
+      animation: indeterminateProgress 1.6s infinite ease-in-out;
+    }
   </style>
 
   <!-- ===================================================================== -->
@@ -117,13 +127,13 @@
       const requestedChatCode = urlParams.get('open_chat');
 
       // ON-DEMAND RULE: Do NOT inject Tripla SDK on initial idle load!
-      // Only inject when guest explicitly triggers a booking search or selects a chat property.
       let activeBotCode = null;
       if (requestedChatCode && PROPERTIES[requestedChatCode]) {
         activeBotCode = requestedChatCode;
         window.__PENDING_CHAT_PROPERTY__ = requestedChatCode;
       } else if (requestedBookingCode && PROPERTIES[requestedBookingCode] && urlParams.has('tripla_booking_widget_open')) {
         activeBotCode = requestedBookingCode;
+        window.__PENDING_BOOKING_PROPERTY__ = requestedBookingCode;
       }
 
       window.__ACTIVE_TRIPLA_CODE__ = activeBotCode;
@@ -141,8 +151,54 @@
 </head>
 <body class="bg-ivory text-charcoal font-sans antialiased selection:bg-gold selection:text-white">
 
+  <!-- Smart Booking Loading Overlay (Bridges external Tripla API fetch time seamlessly) -->
+  <div id="booking-loading-overlay" class="hidden fixed inset-0 z-[9998] bg-charcoal/75 backdrop-blur-sm flex items-center justify-center p-4 transition-opacity duration-300">
+    <div class="bg-white rounded-2xl shadow-2xl border border-stone-200 px-7 py-6 max-w-md w-full text-center">
+      <div class="w-14 h-14 rounded-full bg-gold/10 text-gold flex items-center justify-center mx-auto mb-4 relative">
+        <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
+      </div>
+      <span class="text-[10px] font-bold uppercase tracking-[0.22em] text-gold block">
+        Tripla Direct Reservation
+      </span>
+      <h3 id="booking-loading-title" class="font-serif text-xl font-bold text-charcoal mt-1">
+        Checking Live Availability...
+      </h3>
+      <p id="booking-loading-subtitle" class="text-xs text-stone-500 mt-1.5 leading-relaxed">
+        Retrieving real-time room rates and exclusive direct offers. This usually takes a few seconds.
+      </p>
+      <div class="w-full h-1.5 bg-stone-100 rounded-full overflow-hidden mt-5">
+        <div class="w-1/2 h-full bg-gold rounded-full animate-progress-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Immediate Overlay Activation Script (Prevents blank freeze while DOM parses) -->
+  <script>
+    (function showImmediateBookingLoaderIfPending() {
+      if (!window.__PENDING_BOOKING_PROPERTY__) return;
+      const NAMES = {
+        '0196ee07-8a09-77db-8b97-f6933e8c5980': 'Wedha Villa Demo',
+        '019730a8-3441-7a61-b643-cce1ac4bd7bf': 'Caza Liza by the Sea',
+        '019aa46a-17d1-78de-8dc9-61417ee7e5c3': 'Caroline Luxe Villas',
+        '019730a9-1256-7d14-8969-d3d89e081b00': 'Grand Dhany Hotel',
+        '019730a8-cd2a-7898-826c-9e33d942a207': 'Anggavana Villa',
+        '019730aa-9333-75c0-b05f-b01e8cb3af4d': 'The SR Royal Haze',
+        '0199606d-4a8b-7769-b412-429cea72f919': 'Grace Hotel Demo'
+      };
+      const overlay = document.getElementById('booking-loading-overlay');
+      const title = document.getElementById('booking-loading-title');
+      const propName = NAMES[window.__PENDING_BOOKING_PROPERTY__];
+      if (title && propName) {
+        title.textContent = `Loading ${propName}...`;
+      }
+      if (overlay) {
+        overlay.classList.remove('hidden');
+      }
+    })();
+  </script>
+
   <!-- Smooth Transition Overlay (Shown when connecting to a property's TriplaBot) -->
-  <div id="concierge-transition-overlay" class="hidden fixed inset-0 z-[9999] bg-charcoal/70 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="concierge-transition-overlay" class="hidden fixed inset-0 z-[9999] bg-charcoal/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl border border-stone-200 px-6 py-5 max-w-sm w-full text-center">
       <div class="w-12 h-12 rounded-full bg-gold/10 text-gold flex items-center justify-center mx-auto mb-3">
         <i class="fa-solid fa-comments fa-beat text-lg"></i>
@@ -366,10 +422,11 @@
             <div class="sm:col-span-2 lg:col-span-2">
               <button
                 type="submit"
+                id="check-rates-submit-btn"
                 class="w-full bg-gold hover:bg-gold-dark text-white font-semibold py-2.5 px-4 rounded-lg shadow-sm hover:shadow transition flex items-center justify-center gap-2 cursor-pointer h-[42px]"
               >
-                <span>Check Rates</span>
-                <i class="fa-solid fa-arrow-right text-xs"></i>
+                <span id="check-rates-btn-text">Check Rates</span>
+                <i id="check-rates-btn-icon" class="fa-solid fa-arrow-right text-xs"></i>
               </button>
             </div>
 
@@ -849,6 +906,22 @@
       });
     }
 
+    // Helper: Show or Hide Smart Booking Loading Overlay
+    function setBookingLoadingOverlay(isVisible, propertyName = '') {
+      const overlay = document.getElementById('booking-loading-overlay');
+      const title = document.getElementById('booking-loading-title');
+      if (!overlay) return;
+
+      if (isVisible) {
+        if (title && propertyName) {
+          title.textContent = `Loading ${propertyName}...`;
+        }
+        overlay.classList.remove('hidden');
+      } else {
+        overlay.classList.add('hidden');
+      }
+    }
+
     // 2. ACTIVE SWEEPER: HIDE NATIVE TRIPLABOT BUBBLE IN BOOKING-ONLY MODE
     function startNativeBotSweeper() {
       if (document.body.classList.contains('triplabot-unlocked')) return;
@@ -856,12 +929,11 @@
       const hideFloatingBotElements = () => {
         if (document.body.classList.contains('triplabot-unlocked')) return;
 
-        // Inspect direct children of body & fixed elements injected by Tripla SDK
         document.querySelectorAll('body > div, body > iframe, [id*="tripla"], [class*="tripla"]').forEach((el) => {
-          // Never touch our own UI containers or the full-screen TriplaBook booking modal
           if (
             el.id === 'custom-concierge-widget' ||
             el.id === 'concierge-transition-overlay' ||
+            el.id === 'booking-loading-overlay' ||
             el.closest('#custom-concierge-widget')
           ) {
             return;
@@ -870,8 +942,6 @@
           const style = window.getComputedStyle(el);
           const rect = el.getBoundingClientRect();
 
-          // TriplaBot floating bubble & greeting tooltip sit fixed near the bottom-right corner
-          // whereas TriplaBook modal covers the full viewport
           const isFixedBottomRight =
             style.position === 'fixed' &&
             rect.width > 0 &&
@@ -894,7 +964,6 @@
         });
       };
 
-      // Run immediately and watch any dynamic DOM mutations from tripla.min.js
       hideFloatingBotElements();
       const botSweeperObserver = new MutationObserver(hideFloatingBotElements);
       botSweeperObserver.observe(document.body, {
@@ -976,7 +1045,7 @@
 
       setTimeout(() => {
         window.location.href = `${window.location.pathname}?open_chat=${encodeURIComponent(propertyCode)}`;
-      }, 280);
+      }, 250);
     }
 
     // Auto-unlock & open TriplaBot window if redirected via ?open_chat=
@@ -993,7 +1062,6 @@
       const chatPollInterval = setInterval(() => {
         attempts++;
 
-        // Find Tripla floating chat button/container at bottom-right
         let triplaLauncher = document.querySelector(
           '#tripla-bot-launcher, [id*="tripla-bot"] button, [class*="tripla-bot"]'
         );
@@ -1027,15 +1095,19 @@
       }, 300);
     }
 
-    // 5. WATCH DOM FOR TRIPLABOOK MODAL BEFORE CLEANING URL (1-CLICK TRIGGER)
+    // 5. WATCH DOM FOR TRIPLABOOK MODAL: DISMISS LOADER & CLEAN URL ONCE OPEN
     function watchTriplaBookOpenAndCleanUrl() {
       const params = new URLSearchParams(window.location.search);
-      if (!params.has('tripla_booking_widget_open')) return;
+      if (!params.has('tripla_booking_widget_open')) {
+        setBookingLoadingOverlay(false);
+        return;
+      }
 
-      let cleaned = false;
-      const cleanUrlOnce = () => {
-        if (cleaned) return;
-        cleaned = true;
+      let resolved = false;
+      const finalizeBookingOpen = () => {
+        if (resolved) return;
+        resolved = true;
+        setBookingLoadingOverlay(false);
         window.history.replaceState({}, document.title, window.location.pathname);
       };
 
@@ -1045,16 +1117,18 @@
         );
         if (bookingModal) {
           observer.disconnect();
-          setTimeout(cleanUrlOnce, 1000);
+          // Give iframe a brief moment to paint before fading out our loading overlay
+          setTimeout(finalizeBookingOpen, 900);
         }
       });
 
       observer.observe(document.body, { childList: true, subtree: true });
 
+      // Safety fallback after 12 seconds so loader never gets stuck on network errors
       setTimeout(() => {
         observer.disconnect();
-        cleanUrlOnce();
-      }, 9000);
+        finalizeBookingOpen();
+      }, 12000);
     }
 
     function togglePropertyDropdown() {
@@ -1203,8 +1277,24 @@
       return encodeURIComponent(roomsParam);
     }
 
-    // 7. CORE REDIRECT BUILDER TO TRIPLA BOOKING ENGINE
+    // 7. CORE REDIRECT BUILDER TO TRIPLA BOOKING ENGINE (WITH INSTANT FEEDBACK)
     function redirectToTriplaProperty(propertyCode) {
+      const prop = PROPERTY_LIST.find((p) => p.code === propertyCode);
+      const propName = prop ? prop.name : 'Selected Property';
+
+      // Show immediate visual loading state on button & overlay before navigation
+      const submitBtn = document.getElementById('check-rates-submit-btn');
+      const btnText = document.getElementById('check-rates-btn-text');
+      const btnIcon = document.getElementById('check-rates-btn-icon');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-80', 'cursor-wait');
+      }
+      if (btnText) btnText.textContent = 'Loading...';
+      if (btnIcon) btnIcon.className = 'fa-solid fa-circle-notch fa-spin text-xs';
+
+      setBookingLoadingOverlay(true, propName);
+
       const checkinRaw = document.getElementById('preview-checkin').value;
       const checkoutRaw = document.getElementById('preview-checkout').value;
       const personRaw = document.getElementById('preview-guests').value;
@@ -1226,7 +1316,9 @@
         triplaUrl += `&coupon_code=${encodeURIComponent(couponRaw)}`;
       }
 
-      window.location.href = triplaUrl;
+      setTimeout(() => {
+        window.location.href = triplaUrl;
+      }, 150);
     }
 
     function handleTriplaSearch(event) {
@@ -1255,6 +1347,7 @@
 
       // Handle TriplaBot direct chat launch if triggered
       if (params.has('open_chat')) {
+        setBookingLoadingOverlay(false);
         handlePendingChatLaunch();
         resetPropertySelection();
         return;
@@ -1265,6 +1358,7 @@
 
       // If page was refreshed or has no search params, enforce clean initial state
       if (window.__IS_CLEAN_RELOAD__ || !params.has('tripla_booking_widget_open')) {
+        setBookingLoadingOverlay(false);
         resetPropertySelection();
         const guestSelect = document.getElementById('preview-guests');
         const couponInput = document.getElementById('preview-coupon');
@@ -1308,7 +1402,7 @@
         }
       }
 
-      // Start watching DOM so URL cleans up ONLY after TriplaBook modal appears
+      // Start watching DOM so overlay & URL clean up ONLY after TriplaBook modal appears
       watchTriplaBookOpenAndCleanUrl();
     }
 
@@ -1317,6 +1411,7 @@
     window.addEventListener('pageshow', (event) => {
       if (event.persisted) {
         window.__IS_CLEAN_RELOAD__ = true;
+        setBookingLoadingOverlay(false);
         window.history.replaceState({}, document.title, window.location.pathname);
         syncUIState();
       }

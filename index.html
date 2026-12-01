@@ -48,7 +48,7 @@
     /* Custom Scrollbar for Scrollable Property Dropdown */
     .property-scroll-list {
       overflow-y: auto !important;
-      max-height: 230px;
+      max-height: 240px;
     }
     .property-scroll-list::-webkit-scrollbar {
       width: 6px;
@@ -85,7 +85,11 @@
       const PROPERTIES = {
         '0196ee07-8a09-77db-8b97-f6933e8c5980': 'Wedha Villa Demo',
         '019730a8-3441-7a61-b643-cce1ac4bd7bf': 'Caza Liza by the Sea',
-        '019aa46a-17d1-78de-8dc9-61417ee7e5c3': 'Caroline Luxe Villas'
+        '019aa46a-17d1-78de-8dc9-61417ee7e5c3': 'Caroline Luxe Villas',
+        '019730a9-1256-7d14-8969-d3d89e081b00': 'Grand Dhany Hotel',
+        '019730a8-cd2a-7898-826c-9e33d942a207': 'Anggavana Villa',
+        '019730aa-9333-75c0-b05f-b01e8cb3af4d': 'The SR Royal Haze',
+        '0199606d-4a8b-7769-b412-429cea72f919': 'Grace Hotel Demo'
       };
 
       const DEFAULT_PROPERTY_CODE = '0196ee07-8a09-77db-8b97-f6933e8c5980';
@@ -118,7 +122,7 @@
       sdkScript.setAttribute('data-triplabot-code', activeBotCode);
       document.head.appendChild(sdkScript);
 
-      // Also clean URL silently 1.5s after Tripla SDK catches the search trigger so any future refresh is pristine
+      // Clean URL silently 1.5s after Tripla SDK catches the search trigger
       if (!isPageReload && urlParams.has('tripla_booking_widget_open')) {
         window.addEventListener('load', () => {
           setTimeout(() => {
@@ -134,7 +138,7 @@
 
   <!-- Top Announcement Bar -->
   <div class="bg-charcoal text-stone-200 text-xs py-2 px-4 text-center tracking-wider uppercase">
-    Book Direct Across Our Collection &amp; Enjoy Exclusive Member Perks &bull; <span class="text-amber-400 font-semibold">Best Rate Guaranteed</span>
+    Book Direct Across Our 7 Signature Properties &amp; Enjoy Exclusive Member Perks &bull; <span class="text-amber-400 font-semibold">Best Rate Guaranteed</span>
   </div>
 
   <!-- Sticky Navigation Bar (z-40 so booking engine modals stay on top) -->
@@ -151,7 +155,7 @@
               Wedha Collection
             </span>
             <span class="text-[10px] uppercase tracking-[0.25em] text-stone-500 font-semibold">
-              Multi-Property Resorts &amp; Villas
+              Multi-Property Resorts &amp; Hotels
             </span>
           </div>
         </a>
@@ -199,7 +203,7 @@
     <div class="relative h-[540px] sm:h-[600px] w-full overflow-hidden bg-stone-900">
       <img
         src="https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=1920&q=80"
-        alt="Wedha Collection Luxury Villas & Coastal Sanctuaries"
+        alt="Wedha Collection Luxury Villas, Resorts & Hotels"
         onerror="this.style.display='none'"
         class="w-full h-full object-cover object-center opacity-85 scale-105 transition-transform duration-1000"
       />
@@ -209,13 +213,13 @@
       <!-- Hero Copy -->
       <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-4 pb-24">
         <span class="inline-block px-3.5 py-1 mb-4 text-xs font-semibold tracking-[0.2em] uppercase text-amber-300 bg-black/40 backdrop-blur-sm border border-amber-300/30 rounded-full">
-          Curated Luxury Destinations
+          Curated Hospitality Portfolio
         </span>
         <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-white max-w-4xl leading-tight drop-shadow">
           Choose Your Sanctuary, Seamlessly
         </h1>
         <p class="mt-4 text-stone-200 text-base sm:text-lg max-w-2xl font-light">
-          Select a destination from our boutique portfolio and unlock instant direct rates powered by Tripla.
+          Explore seven distinctive hotels, coastal retreats, and private pool villas—each connected directly to real-time availability.
         </p>
       </div>
     </div>
@@ -363,7 +367,7 @@
     </div>
   </section>
 
-  <!-- Properties Portfolio Showcase Section -->
+  <!-- Properties Portfolio Showcase Section (7 Properties - Description & Photos Only) -->
   <section id="properties" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-24">
     <div class="text-center max-w-2xl mx-auto mb-14">
       <span class="text-xs font-bold uppercase tracking-[0.2em] text-gold">Our Portfolio</span>
@@ -371,13 +375,14 @@
         Discover Our Signature Properties
       </h2>
       <p class="text-stone-600 mt-3 text-sm sm:text-base">
-        Click any property below to launch its dedicated Tripla reservation engine with your selected dates.
+        Explore each destination below and open its dedicated booking engine to view real-time availability and room rates.
       </p>
     </div>
 
-    <!-- 3-Column Property Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-      <!-- Property Card 1: Wedha Villa Demo -->
+    <!-- Responsive 3-Column Property Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+      <!-- Property 1: Wedha Villa Demo -->
       <article class="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-stone-200/70 transition flex flex-col">
         <div class="relative h-64 bg-stone-200 overflow-hidden">
           <img
@@ -393,33 +398,28 @@
         <div class="p-6 flex-1 flex flex-col justify-between">
           <div>
             <h3 class="font-serif text-xl font-bold text-charcoal">Wedha Villa Demo</h3>
-            <p class="text-stone-600 text-sm mt-2 leading-relaxed">
-              Secluded private pool villas nestled in lush Ubud valleys with handcrafted teak architecture and daily floating breakfast.
+            <p class="text-stone-600 text-sm mt-2.5 leading-relaxed">
+              Secluded private pool villas nestled amidst lush Ubud emerald valleys, crafted with natural teakwood architecture and serene tropical gardens.
             </p>
             <div class="flex flex-wrap gap-2 mt-4 text-xs text-stone-500">
               <span class="bg-sand px-2.5 py-1 rounded-md"><i class="fa-solid fa-water-ladder text-gold mr-1"></i>Private Pools</span>
-              <span class="bg-sand px-2.5 py-1 rounded-md"><i class="fa-solid fa-leaf text-gold mr-1"></i>Ubud Valley</span>
+              <span class="bg-sand px-2.5 py-1 rounded-md"><i class="fa-solid fa-leaf text-gold mr-1"></i>Valley Sanctuary</span>
             </div>
           </div>
-          <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-between">
-            <div>
-              <span class="text-xs text-stone-400 block">Starting from</span>
-              <span class="text-lg font-bold text-charcoal">$280</span>
-              <span class="text-xs text-stone-500">/ night</span>
-            </div>
+          <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-end">
             <button
               type="button"
               onclick="redirectToTriplaProperty('0196ee07-8a09-77db-8b97-f6933e8c5980')"
-              class="text-sm font-semibold text-gold hover:text-gold-dark flex items-center gap-1.5 cursor-pointer"
+              class="w-full sm:w-auto justify-center bg-sand hover:bg-gold text-charcoal hover:text-white text-sm font-semibold px-4 py-2 rounded-lg transition flex items-center gap-2 cursor-pointer"
             >
-              <span>Book Property</span>
+              <span>Explore &amp; Book</span>
               <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
             </button>
           </div>
         </div>
       </article>
 
-      <!-- Property Card 2: Caza Liza by the Sea -->
+      <!-- Property 2: Caza Liza by the Sea -->
       <article class="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-stone-200/70 transition flex flex-col">
         <div class="relative h-64 bg-stone-200 overflow-hidden">
           <img
@@ -435,33 +435,28 @@
         <div class="p-6 flex-1 flex flex-col justify-between">
           <div>
             <h3 class="font-serif text-xl font-bold text-charcoal">Caza Liza by the Sea</h3>
-            <p class="text-stone-600 text-sm mt-2 leading-relaxed">
-              Bespoke beachfront suites offering uninterrupted sunset panoramas, private coastal terraces, and curated seaside dining.
+            <p class="text-stone-600 text-sm mt-2.5 leading-relaxed">
+              Bespoke beachfront suites offering uninterrupted ocean horizons, breezy sun-drenched terraces, and intimate sunset dining by the shore.
             </p>
             <div class="flex flex-wrap gap-2 mt-4 text-xs text-stone-500">
               <span class="bg-sand px-2.5 py-1 rounded-md"><i class="fa-solid fa-umbrella-beach text-gold mr-1"></i>Beachfront</span>
-              <span class="bg-sand px-2.5 py-1 rounded-md"><i class="fa-solid fa-sun text-gold mr-1"></i>Sunset Deck</span>
+              <span class="bg-sand px-2.5 py-1 rounded-md"><i class="fa-solid fa-sun text-gold mr-1"></i>Sunset Terrace</span>
             </div>
           </div>
-          <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-between">
-            <div>
-              <span class="text-xs text-stone-400 block">Starting from</span>
-              <span class="text-lg font-bold text-charcoal">$340</span>
-              <span class="text-xs text-stone-500">/ night</span>
-            </div>
+          <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-end">
             <button
               type="button"
               onclick="redirectToTriplaProperty('019730a8-3441-7a61-b643-cce1ac4bd7bf')"
-              class="text-sm font-semibold text-gold hover:text-gold-dark flex items-center gap-1.5 cursor-pointer"
+              class="w-full sm:w-auto justify-center bg-sand hover:bg-gold text-charcoal hover:text-white text-sm font-semibold px-4 py-2 rounded-lg transition flex items-center gap-2 cursor-pointer"
             >
-              <span>Book Property</span>
+              <span>Explore &amp; Book</span>
               <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
             </button>
           </div>
         </div>
       </article>
 
-      <!-- Property Card 3: Caroline Luxe Villas -->
+      <!-- Property 3: Caroline Luxe Villas -->
       <article class="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-stone-200/70 transition flex flex-col">
         <div class="relative h-64 bg-stone-200 overflow-hidden">
           <img
@@ -477,31 +472,175 @@
         <div class="p-6 flex-1 flex flex-col justify-between">
           <div>
             <h3 class="font-serif text-xl font-bold text-charcoal">Caroline Luxe Villas</h3>
-            <p class="text-stone-600 text-sm mt-2 leading-relaxed">
-              Ultra-private architectural residences with heated infinity pools, dedicated 24-hour butler service, and private wellness spas.
+            <p class="text-stone-600 text-sm mt-2.5 leading-relaxed">
+              Ultra-private architectural residences featuring expansive infinity pools, dedicated 24-hour butler service, and bespoke in-villa wellness rituals.
             </p>
             <div class="flex flex-wrap gap-2 mt-4 text-xs text-stone-500">
               <span class="bg-sand px-2.5 py-1 rounded-md"><i class="fa-solid fa-bell-concierge text-gold mr-1"></i>24/7 Butler</span>
               <span class="bg-sand px-2.5 py-1 rounded-md"><i class="fa-solid fa-spa text-gold mr-1"></i>Private Spa</span>
             </div>
           </div>
-          <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-between">
-            <div>
-              <span class="text-xs text-stone-400 block">Starting from</span>
-              <span class="text-lg font-bold text-charcoal">$520</span>
-              <span class="text-xs text-stone-500">/ night</span>
-            </div>
+          <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-end">
             <button
               type="button"
               onclick="redirectToTriplaProperty('019aa46a-17d1-78de-8dc9-61417ee7e5c3')"
-              class="text-sm font-semibold text-gold hover:text-gold-dark flex items-center gap-1.5 cursor-pointer"
+              class="w-full sm:w-auto justify-center bg-sand hover:bg-gold text-charcoal hover:text-white text-sm font-semibold px-4 py-2 rounded-lg transition flex items-center gap-2 cursor-pointer"
             >
-              <span>Book Property</span>
+              <span>Explore &amp; Book</span>
               <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
             </button>
           </div>
         </div>
       </article>
+
+      <!-- Property 4: Grand Dhany Hotel -->
+      <article class="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-stone-200/70 transition flex flex-col">
+        <div class="relative h-64 bg-stone-200 overflow-hidden">
+          <img
+            src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80"
+            alt="Grand Dhany Hotel"
+            onerror="this.style.display='none'"
+            class="w-full h-full object-cover hover:scale-105 transition duration-500"
+          />
+          <span class="absolute top-4 left-4 bg-white/95 backdrop-blur-sm text-charcoal text-xs font-semibold px-3 py-1 rounded-full shadow-sm">
+            Grand Luxury &bull; Resort Hotel
+          </span>
+        </div>
+        <div class="p-6 flex-1 flex flex-col justify-between">
+          <div>
+            <h3 class="font-serif text-xl font-bold text-charcoal">Grand Dhany Hotel</h3>
+            <p class="text-stone-600 text-sm mt-2.5 leading-relaxed">
+              Timeless sophistication meets contemporary grandeur with spacious executive suites, fine dining restaurants, and a panoramic sky lounge.
+            </p>
+            <div class="flex flex-wrap gap-2 mt-4 text-xs text-stone-500">
+              <span class="bg-sand px-2.5 py-1 rounded-md"><i class="fa-solid fa-martini-glass-citrus text-gold mr-1"></i>Sky Lounge</span>
+              <span class="bg-sand px-2.5 py-1 rounded-md"><i class="fa-solid fa-crown text-gold mr-1"></i>Grand Suites</span>
+            </div>
+          </div>
+          <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-end">
+            <button
+              type="button"
+              onclick="redirectToTriplaProperty('019730a9-1256-7d14-8969-d3d89e081b00')"
+              class="w-full sm:w-auto justify-center bg-sand hover:bg-gold text-charcoal hover:text-white text-sm font-semibold px-4 py-2 rounded-lg transition flex items-center gap-2 cursor-pointer"
+            >
+              <span>Explore &amp; Book</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Property 5: Anggavana Villa -->
+      <article class="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-stone-200/70 transition flex flex-col">
+        <div class="relative h-64 bg-stone-200 overflow-hidden">
+          <img
+            src="https://images.unsplash.com/photo-1584132967334-10e028bd69f7?auto=format&fit=crop&w=900&q=80"
+            alt="Anggavana Villa"
+            onerror="this.style.display='none'"
+            class="w-full h-full object-cover hover:scale-105 transition duration-500"
+          />
+          <span class="absolute top-4 left-4 bg-white/95 backdrop-blur-sm text-charcoal text-xs font-semibold px-3 py-1 rounded-full shadow-sm">
+            Tropical Haven &bull; Private Pool
+          </span>
+        </div>
+        <div class="p-6 flex-1 flex flex-col justify-between">
+          <div>
+            <h3 class="font-serif text-xl font-bold text-charcoal">Anggavana Villa</h3>
+            <p class="text-stone-600 text-sm mt-2.5 leading-relaxed">
+              An intimate tropical hideaway blending traditional Balinese artistry with tranquil courtyard pools and lush botanical surroundings.
+            </p>
+            <div class="flex flex-wrap gap-2 mt-4 text-xs text-stone-500">
+              <span class="bg-sand px-2.5 py-1 rounded-md"><i class="fa-solid fa-seedling text-gold mr-1"></i>Botanical Garden</span>
+              <span class="bg-sand px-2.5 py-1 rounded-md"><i class="fa-solid fa-water text-gold mr-1"></i>Plunge Pool</span>
+            </div>
+          </div>
+          <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-end">
+            <button
+              type="button"
+              onclick="redirectToTriplaProperty('019730a8-cd2a-7898-826c-9e33d942a207')"
+              class="w-full sm:w-auto justify-center bg-sand hover:bg-gold text-charcoal hover:text-white text-sm font-semibold px-4 py-2 rounded-lg transition flex items-center gap-2 cursor-pointer"
+            >
+              <span>Explore &amp; Book</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Property 6: The SR Royal Haze -->
+      <article class="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-stone-200/70 transition flex flex-col">
+        <div class="relative h-64 bg-stone-200 overflow-hidden">
+          <img
+            src="https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=900&q=80"
+            alt="The SR Royal Haze"
+            onerror="this.style.display='none'"
+            class="w-full h-full object-cover hover:scale-105 transition duration-500"
+          />
+          <span class="absolute top-4 left-4 bg-white/95 backdrop-blur-sm text-charcoal text-xs font-semibold px-3 py-1 rounded-full shadow-sm">
+            Highland Mist &bull; Heritage Resort
+          </span>
+        </div>
+        <div class="p-6 flex-1 flex flex-col justify-between">
+          <div>
+            <h3 class="font-serif text-xl font-bold text-charcoal">The SR Royal Haze</h3>
+            <p class="text-stone-600 text-sm mt-2.5 leading-relaxed">
+              Perched gracefully above serene misty hills, offering panoramic valley views, warm hearth lounges, and refined royal hospitality.
+            </p>
+            <div class="flex flex-wrap gap-2 mt-4 text-xs text-stone-500">
+              <span class="bg-sand px-2.5 py-1 rounded-md"><i class="fa-solid fa-mountain-sun text-gold mr-1"></i>Highland View</span>
+              <span class="bg-sand px-2.5 py-1 rounded-md"><i class="fa-solid fa-fire text-gold mr-1"></i>Royal Lounge</span>
+            </div>
+          </div>
+          <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-end">
+            <button
+              type="button"
+              onclick="redirectToTriplaProperty('019730aa-9333-75c0-b05f-b01e8cb3af4d')"
+              class="w-full sm:w-auto justify-center bg-sand hover:bg-gold text-charcoal hover:text-white text-sm font-semibold px-4 py-2 rounded-lg transition flex items-center gap-2 cursor-pointer"
+            >
+              <span>Explore &amp; Book</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Property 7: Grace Hotel Demo -->
+      <article class="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-stone-200/70 transition flex flex-col">
+        <div class="relative h-64 bg-stone-200 overflow-hidden">
+          <img
+            src="https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=900&q=80"
+            alt="Grace Hotel Demo"
+            onerror="this.style.display='none'"
+            class="w-full h-full object-cover hover:scale-105 transition duration-500"
+          />
+          <span class="absolute top-4 left-4 bg-white/95 backdrop-blur-sm text-charcoal text-xs font-semibold px-3 py-1 rounded-full shadow-sm">
+            Boutique &bull; Urban Elegance
+          </span>
+        </div>
+        <div class="p-6 flex-1 flex flex-col justify-between">
+          <div>
+            <h3 class="font-serif text-xl font-bold text-charcoal">Grace Hotel Demo</h3>
+            <p class="text-stone-600 text-sm mt-2.5 leading-relaxed">
+              Modern boutique comfort designed for effortless stays, featuring curated interiors, artisan coffee bar, and seamless digital hospitality.
+            </p>
+            <div class="flex flex-wrap gap-2 mt-4 text-xs text-stone-500">
+              <span class="bg-sand px-2.5 py-1 rounded-md"><i class="fa-solid fa-mug-saucer text-gold mr-1"></i>Artisan Cafe</span>
+              <span class="bg-sand px-2.5 py-1 rounded-md"><i class="fa-solid fa-building text-gold mr-1"></i>Boutique Stay</span>
+            </div>
+          </div>
+          <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-end">
+            <button
+              type="button"
+              onclick="redirectToTriplaProperty('0199606d-4a8b-7769-b412-429cea72f919')"
+              class="w-full sm:w-auto justify-center bg-sand hover:bg-gold text-charcoal hover:text-white text-sm font-semibold px-4 py-2 rounded-lg transition flex items-center gap-2 cursor-pointer"
+            >
+              <span>Explore &amp; Book</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+            </button>
+          </div>
+        </div>
+      </article>
+
     </div>
   </section>
 
@@ -514,7 +653,7 @@
             <i class="fa-solid fa-water-ladder text-lg"></i>
           </div>
           <h3 class="font-serif text-lg font-bold text-charcoal">Heated Infinity Pools</h3>
-          <p class="text-stone-600 text-sm mt-1.5">Every villa features its own temperature-controlled private pool.</p>
+          <p class="text-stone-600 text-sm mt-1.5">Thoughtfully designed private and resort pools across our destinations.</p>
         </div>
 
         <div class="bg-ivory p-6 rounded-2xl border border-stone-200/70">
@@ -530,15 +669,15 @@
             <i class="fa-solid fa-wifi text-lg"></i>
           </div>
           <h3 class="font-serif text-lg font-bold text-charcoal">Dedicated Fiber Wi-Fi</h3>
-          <p class="text-stone-600 text-sm mt-1.5">High-speed 200 Mbps mesh connectivity across all villas and garden decks.</p>
+          <p class="text-stone-600 text-sm mt-1.5">High-speed mesh connectivity across all rooms, suites, and garden decks.</p>
         </div>
 
         <div class="bg-ivory p-6 rounded-2xl border border-stone-200/70">
           <div class="w-11 h-11 rounded-xl bg-gold/10 text-gold flex items-center justify-center mb-4">
             <i class="fa-solid fa-utensils text-lg"></i>
           </div>
-          <h3 class="font-serif text-lg font-bold text-charcoal">Floating Breakfast</h3>
-          <p class="text-stone-600 text-sm mt-1.5">Artisanal morning dining served directly in your private villa pool.</p>
+          <h3 class="font-serif text-lg font-bold text-charcoal">Curated Dining</h3>
+          <p class="text-stone-600 text-sm mt-1.5">Artisanal breakfast and bespoke culinary experiences at every property.</p>
         </div>
       </div>
     </div>
@@ -586,7 +725,7 @@
   <!-- JAVASCRIPT: MULTI-PROPERTY DROPDOWN & TRIPLA REDIRECT ENGINE          -->
   <!-- ===================================================================== -->
   <script>
-    // 1. MASTER PROPERTY DIRECTORY (Add more properties here anytime)
+    // 1. MASTER PROPERTY DIRECTORY (7 Properties Active)
     const PROPERTY_LIST = [
       {
         code: '0196ee07-8a09-77db-8b97-f6933e8c5980',
@@ -602,6 +741,26 @@
         code: '019aa46a-17d1-78de-8dc9-61417ee7e5c3',
         name: 'Caroline Luxe Villas',
         location: 'Private Luxury Estate'
+      },
+      {
+        code: '019730a9-1256-7d14-8969-d3d89e081b00',
+        name: 'Grand Dhany Hotel',
+        location: 'Grand Luxury Resort'
+      },
+      {
+        code: '019730a8-cd2a-7898-826c-9e33d942a207',
+        name: 'Anggavana Villa',
+        location: 'Tropical Sanctuary'
+      },
+      {
+        code: '019730aa-9333-75c0-b05f-b01e8cb3af4d',
+        name: 'The SR Royal Haze',
+        location: 'Highland Mist Resort'
+      },
+      {
+        code: '0199606d-4a8b-7769-b412-429cea72f919',
+        name: 'Grace Hotel Demo',
+        location: 'Boutique City Hotel'
       }
     ];
 

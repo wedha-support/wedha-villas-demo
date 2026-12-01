@@ -317,12 +317,33 @@
         </div>
 
         <!-- ===================================================================== -->
-        <!-- TRIPLA MULTI-PROPERTY SEARCH BAR                                      -->
+        <!-- TRIPLA MULTI-AREA & MULTI-PROPERTY SEARCH BAR                         -->
         <!-- ===================================================================== -->
         <div id="booking-engine-slot" class="w-full widget-safe-zone">
-          <form id="multi-property-search-form" onsubmit="handleTriplaSearch(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end">
+          <form id="multi-property-search-form" onsubmit="handleTriplaSearch(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
 
-            <!-- 1. Scrollable Property Selector Dropdown (3 Cols) -->
+            <!-- 1. Area Selector Dropdown (2 Cols) -->
+            <div class="lg:col-span-2">
+              <label for="selected-area-id" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+                Area
+              </label>
+              <div class="relative">
+                <select
+                  id="selected-area-id"
+                  onchange="handleAreaFilterChange(this.value)"
+                  class="w-full bg-white border border-stone-300 hover:border-gold focus:border-gold focus:ring-2 focus:ring-gold/20 rounded-lg pl-8 pr-3 py-2.5 text-sm font-medium text-stone-800 outline-none transition cursor-pointer h-[42px]"
+                >
+                  <option value="">All Areas</option>
+                  <option value="1106">Ubud</option>
+                  <option value="754">Uluwatu</option>
+                  <option value="719">Canggu</option>
+                  <option value="720">Kuta</option>
+                </select>
+                <i class="fa-solid fa-map-pin text-gold text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              </div>
+            </div>
+
+            <!-- 2. Scrollable Property Selector Dropdown (3 Cols) -->
             <div class="sm:col-span-2 lg:col-span-3 relative" id="property-dropdown-wrapper">
               <label class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1.5">
                 Select Property
@@ -349,7 +370,7 @@
                 id="property-dropdown-menu"
                 class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-stone-200 rounded-xl shadow-2xl z-50 py-1.5"
               >
-                <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-400 border-b border-stone-100">
+                <div id="property-dropdown-header" class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-400 border-b border-stone-100">
                   Available Properties (Scroll to view)
                 </div>
                 <div id="property-options-container" class="property-scroll-list divide-y divide-stone-100">
@@ -358,85 +379,88 @@
               </div>
             </div>
 
-            <!-- 2. Check-In Date (2 Cols) -->
+            <!-- 3. Check-In Date (2 Cols) -->
             <div class="lg:col-span-2">
               <label for="preview-checkin" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1.5">
-                Check-In Date
+                Check-In
               </label>
               <input
                 type="date"
                 id="preview-checkin"
                 required
-                class="w-full bg-white border border-stone-300 focus:border-gold focus:ring-2 focus:ring-gold/20 rounded-lg px-3 py-2.5 text-sm text-stone-800 outline-none transition h-[42px]"
+                class="w-full bg-white border border-stone-300 focus:border-gold focus:ring-2 focus:ring-gold/20 rounded-lg px-2.5 py-2.5 text-sm text-stone-800 outline-none transition h-[42px]"
               />
             </div>
 
-            <!-- 3. Check-Out Date (2 Cols) -->
+            <!-- 4. Check-Out Date (2 Cols) -->
             <div class="lg:col-span-2">
               <label for="preview-checkout" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1.5">
-                Check-Out Date
+                Check-Out
               </label>
               <input
                 type="date"
                 id="preview-checkout"
                 required
-                class="w-full bg-white border border-stone-300 focus:border-gold focus:ring-2 focus:ring-gold/20 rounded-lg px-3 py-2.5 text-sm text-stone-800 outline-none transition h-[42px]"
+                class="w-full bg-white border border-stone-300 focus:border-gold focus:ring-2 focus:ring-gold/20 rounded-lg px-2.5 py-2.5 text-sm text-stone-800 outline-none transition h-[42px]"
               />
             </div>
 
-            <!-- 4. Person / Pax Count (1 Col) -->
-            <div class="lg:col-span-1">
-              <label for="preview-guests" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1.5">
-                Person
-              </label>
-              <select
-                id="preview-guests"
-                class="w-full bg-white border border-stone-300 focus:border-gold focus:ring-2 focus:ring-gold/20 rounded-lg px-2.5 py-2.5 text-sm text-stone-800 outline-none transition cursor-pointer h-[42px]"
-              >
-                <option value="1">1 Pax</option>
-                <option value="2" selected>2 Pax</option>
-                <option value="3">3 Pax</option>
-                <option value="4">4 Pax</option>
-                <option value="5">5 Pax</option>
-                <option value="6">6 Pax</option>
-              </select>
-            </div>
-
-            <!-- 5. Coupon Code Field (2 Cols) -->
-            <div class="lg:col-span-2">
-              <label for="preview-coupon" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1.5">
-                Coupon Code
-              </label>
-              <div class="relative">
-                <input
-                  type="text"
-                  id="preview-coupon"
-                  placeholder="Optional code"
-                  autocomplete="off"
-                  class="w-full bg-white border border-stone-300 focus:border-gold focus:ring-2 focus:ring-gold/20 rounded-lg pl-3 pr-8 py-2.5 text-sm uppercase tracking-wider text-stone-800 placeholder:normal-case placeholder:tracking-normal placeholder:text-stone-400 outline-none transition h-[42px]"
-                />
-                <i class="fa-solid fa-ticket text-gold/80 text-xs absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <!-- 5. Person & Coupon Compact Group (3 Cols total -> 1 + 2 or 1.5 + 1.5 via nested grid) -->
+            <div class="sm:col-span-2 lg:col-span-3 grid grid-cols-12 gap-2 items-end">
+              <!-- Person (5/12) -->
+              <div class="col-span-5">
+                <label for="preview-guests" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+                  Person
+                </label>
+                <select
+                  id="preview-guests"
+                  class="w-full bg-white border border-stone-300 focus:border-gold focus:ring-2 focus:ring-gold/20 rounded-lg px-2 py-2.5 text-sm text-stone-800 outline-none transition cursor-pointer h-[42px]"
+                >
+                  <option value="1">1 Pax</option>
+                  <option value="2" selected>2 Pax</option>
+                  <option value="3">3 Pax</option>
+                  <option value="4">4 Pax</option>
+                  <option value="5">5 Pax</option>
+                  <option value="6">6 Pax</option>
+                </select>
               </div>
-            </div>
 
-            <!-- 6. Submit CTA (2 Cols) -->
-            <div class="sm:col-span-2 lg:col-span-2">
-              <button
-                type="submit"
-                id="check-rates-submit-btn"
-                class="w-full bg-gold hover:bg-gold-dark text-white font-semibold py-2.5 px-4 rounded-lg shadow-sm hover:shadow transition flex items-center justify-center gap-2 cursor-pointer h-[42px]"
-              >
-                <span id="check-rates-btn-text">Check Rates</span>
-                <i id="check-rates-btn-icon" class="fa-solid fa-arrow-right text-xs"></i>
-              </button>
+              <!-- Submit CTA (7/12) -->
+              <div class="col-span-7">
+                <button
+                  type="submit"
+                  id="check-rates-submit-btn"
+                  class="w-full bg-gold hover:bg-gold-dark text-white font-semibold py-2.5 px-3 rounded-lg shadow-sm hover:shadow transition flex items-center justify-center gap-1.5 cursor-pointer h-[42px] text-sm"
+                >
+                  <span id="check-rates-btn-text">Check Rates</span>
+                  <i id="check-rates-btn-icon" class="fa-solid fa-arrow-right text-xs"></i>
+                </button>
+              </div>
             </div>
 
           </form>
 
-          <!-- Validation Inline Alert (Shown if user submits without choosing a property) -->
-          <div id="property-validation-msg" class="hidden mt-3 text-xs font-medium text-red-600 flex items-center gap-1.5">
-            <i class="fa-solid fa-circle-exclamation"></i>
-            <span>Please select a property from the dropdown before checking rates.</span>
+          <!-- Optional Coupon Code Bar (Clean collapsible/inline row below main inputs) -->
+          <div class="mt-3 pt-3 border-t border-stone-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <i class="fa-solid fa-ticket text-gold text-xs"></i>
+              <label for="preview-coupon" class="text-xs font-semibold text-stone-500 whitespace-nowrap">
+                Promo / Coupon Code:
+              </label>
+              <input
+                type="text"
+                id="preview-coupon"
+                placeholder="Enter code (optional)"
+                autocomplete="off"
+                class="bg-sand/60 border border-stone-200 focus:bg-white focus:border-gold focus:ring-2 focus:ring-gold/20 rounded-md px-3 py-1 text-xs uppercase tracking-wider text-stone-800 placeholder:normal-case placeholder:tracking-normal placeholder:text-stone-400 outline-none transition w-44"
+              />
+            </div>
+
+            <!-- Validation Inline Alert (Shown if user submits without choosing a property) -->
+            <div id="property-validation-msg" class="hidden text-xs font-medium text-red-600 flex items-center gap-1.5">
+              <i class="fa-solid fa-circle-exclamation"></i>
+              <span>Please select a property from the dropdown before checking rates.</span>
+            </div>
           </div>
         </div>
         <!-- ===================================================================== -->
@@ -590,14 +614,23 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- JAVASCRIPT: 3-PHOTO PROPERTY CAROUSEL, DROPDOWN & TRIPLA ROUTER       -->
+  <!-- JAVASCRIPT: AREA FILTER, 3-PHOTO CAROUSEL, & TRIPLA BOOKING ROUTER    -->
   <!-- ===================================================================== -->
   <script>
-    // 1. MASTER PROPERTY DIRECTORY (7 Properties x 3 Curated Photos Matching Bali Geography)
+    // 1. AREA DIRECTORY (Tripla area_id Mapping)
+    const AREA_DIRECTORY = {
+      '1106': 'Ubud',
+      '754': 'Uluwatu',
+      '719': 'Canggu',
+      '720': 'Kuta'
+    };
+
+    // 2. MASTER PROPERTY DIRECTORY (7 Properties x 3 Curated Photos + area_id)
     const PROPERTY_LIST = [
       {
         code: '0196ee07-8a09-77db-8b97-f6933e8c5980',
         name: 'Wedha Villa Demo',
+        areaId: '1106',
         location: 'Ubud',
         tagline: 'Ubud • Jungle Sanctuary',
         featured: false,
@@ -613,6 +646,7 @@
       {
         code: '019730a8-3441-7a61-b643-cce1ac4bd7bf',
         name: 'Caza Liza by the Sea',
+        areaId: '754',
         location: 'Uluwatu',
         tagline: 'Uluwatu • Coastal Retreat',
         featured: true,
@@ -628,6 +662,7 @@
       {
         code: '019aa46a-17d1-78de-8dc9-61417ee7e5c3',
         name: 'Caroline Luxe Villas',
+        areaId: '754',
         location: 'Uluwatu',
         tagline: 'Uluwatu • Private Estates',
         featured: false,
@@ -643,6 +678,7 @@
       {
         code: '019730a9-1256-7d14-8969-d3d89e081b00',
         name: 'Grand Dhany Hotel',
+        areaId: '1106',
         location: 'Ubud',
         tagline: 'Ubud • Grand Resort Hotel',
         featured: false,
@@ -658,6 +694,7 @@
       {
         code: '019730a8-cd2a-7898-826c-9e33d942a207',
         name: 'Anggavana Villa',
+        areaId: '719',
         location: 'Canggu',
         tagline: 'Canggu • Tropical Haven',
         featured: false,
@@ -673,6 +710,7 @@
       {
         code: '019730aa-9333-75c0-b05f-b01e8cb3af4d',
         name: 'The SR Royal Haze',
+        areaId: '720',
         location: 'Kuta',
         tagline: 'Kuta • Beachfront Resort',
         featured: false,
@@ -688,6 +726,7 @@
       {
         code: '0199606d-4a8b-7769-b412-429cea72f919',
         name: 'Grace Hotel Demo',
+        areaId: '720',
         location: 'Kuta',
         tagline: 'Kuta • Boutique Elegance',
         featured: false,
@@ -715,7 +754,7 @@
       });
     }
 
-    // 2. RENDER PROPERTY SHOWCASE CARDS WITH 3-PHOTO INTERACTIVE SLIDER
+    // 3. RENDER PROPERTY SHOWCASE CARDS WITH 3-PHOTO INTERACTIVE SLIDER
     function renderPropertyCards() {
       const grid = document.getElementById('property-cards-grid');
       if (!grid) return;
@@ -732,7 +771,6 @@
               class="relative h-64 bg-stone-200 overflow-hidden group select-none"
               data-carousel-code="${prop.code}"
             >
-              <!-- Sliding Track -->
               <div
                 id="carousel-track-${prop.code}"
                 class="flex h-full w-full transition-transform duration-500 ease-out"
@@ -749,15 +787,12 @@
                 `).join('')}
               </div>
 
-              <!-- Subtle Bottom Gradient for Dot Contrast -->
               <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/50 to-transparent pointer-events-none"></div>
 
-              <!-- Location & Style Tagline Badge -->
               <span class="absolute top-4 left-4 ${badgeClass} text-xs font-semibold px-3 py-1 rounded-full shadow-sm z-10">
                 ${prop.tagline}
               </span>
 
-              <!-- Photo Counter Pill -->
               <span
                 id="carousel-counter-${prop.code}"
                 class="absolute top-4 right-4 bg-black/55 backdrop-blur-sm text-white text-[11px] font-medium px-2.5 py-0.5 rounded-full z-10"
@@ -765,7 +800,6 @@
                 1 / ${prop.images.length}
               </span>
 
-              <!-- Prev / Next Arrow Controls -->
               <button
                 type="button"
                 onclick="stepPropertySlide('${prop.code}', -1)"
@@ -783,7 +817,6 @@
                 <i class="fa-solid fa-chevron-right text-xs"></i>
               </button>
 
-              <!-- Interactive Pagination Dots -->
               <div class="absolute bottom-3 inset-x-0 flex items-center justify-center gap-1.5 z-10">
                 ${prop.images.map((_, idx) => `
                   <button
@@ -897,7 +930,7 @@
       }
     }
 
-    // 3. SMART BOT SWEEPER: ONLY RUN FOR BOT-ENABLED PROPERTIES IN BOOKING-ONLY MODE
+    // 4. SMART BOT SWEEPER: ONLY RUN FOR BOT-ENABLED PROPERTIES IN BOOKING-ONLY MODE
     function startNativeBotSweeper(activePropertyCode) {
       if (document.body.classList.contains('triplabot-unlocked')) return;
 
@@ -938,12 +971,25 @@
       });
     }
 
-    // 4. RENDER SCROLLABLE PROPERTY DROPDOWN OPTIONS
-    function renderPropertyOptions() {
+    // 5. CASCADING AREA -> PROPERTY FILTER & SCROLLABLE DROPDOWN RENDERER
+    function renderPropertyOptions(filterAreaId = '') {
       const container = document.getElementById('property-options-container');
+      const header = document.getElementById('property-dropdown-header');
       if (!container) return;
 
-      container.innerHTML = PROPERTY_LIST.map((prop) => `
+      const filteredProperties = filterAreaId
+        ? PROPERTY_LIST.filter((p) => p.areaId === filterAreaId)
+        : PROPERTY_LIST;
+
+      if (header) {
+        if (filterAreaId && AREA_DIRECTORY[filterAreaId]) {
+          header.textContent = `Properties in ${AREA_DIRECTORY[filterAreaId]} (${filteredProperties.length})`;
+        } else {
+          header.textContent = `All Available Properties (${filteredProperties.length})`;
+        }
+      }
+
+      container.innerHTML = filteredProperties.map((prop) => `
         <button
           type="button"
           onclick="selectProperty('${prop.code}')"
@@ -959,7 +1005,26 @@
       `).join('');
     }
 
-    // 5. RENDER DECOUPLED TRIPLABOT CONCIERGE OPTIONS (4 Bot-Enabled Properties)
+    function handleAreaFilterChange(areaId) {
+      renderPropertyOptions(areaId);
+
+      // Clear selected property if it does not belong to the newly chosen area
+      const currentCode = document.getElementById('selected-property-code').value;
+      if (currentCode && areaId) {
+        const currentProp = PROPERTY_LIST.find((p) => p.code === currentCode);
+        if (currentProp && currentProp.areaId !== areaId) {
+          resetPropertySelection(true);
+        }
+      }
+
+      // Automatically open property dropdown so guest can immediately pick from filtered list
+      const menu = document.getElementById('property-dropdown-menu');
+      if (menu && menu.classList.contains('hidden')) {
+        togglePropertyDropdown();
+      }
+    }
+
+    // 6. RENDER DECOUPLED TRIPLABOT CONCIERGE OPTIONS (4 Bot-Enabled Properties)
     function renderConciergeBotOptions() {
       const container = document.getElementById('concierge-bot-options');
       if (!container) return;
@@ -1059,7 +1124,7 @@
       }, 300);
     }
 
-    // 6. WATCH DOM FOR TRIPLABOOK MODAL: DISMISS LOADER & CLEAN URL ONCE OPEN
+    // 7. WATCH DOM FOR TRIPLABOOK MODAL: DISMISS LOADER & CLEAN URL ONCE OPEN
     function watchTriplaBookOpenAndCleanUrl() {
       const params = new URLSearchParams(window.location.search);
       if (!params.has('tripla_booking_widget_open')) {
@@ -1124,6 +1189,7 @@
 
       const hiddenInput = document.getElementById('selected-property-code');
       const label = document.getElementById('property-dropdown-label');
+      const areaSelect = document.getElementById('selected-area-id');
       const validationMsg = document.getElementById('property-validation-msg');
       const btn = document.getElementById('property-dropdown-btn');
 
@@ -1133,6 +1199,12 @@
         label.classList.remove('text-stone-400');
         label.classList.add('text-charcoal', 'font-semibold');
       }
+      // Automatically sync Area dropdown to match selected property's area_id
+      if (areaSelect && prop.areaId) {
+        areaSelect.value = prop.areaId;
+        renderPropertyOptions(prop.areaId);
+      }
+
       if (validationMsg) validationMsg.classList.add('hidden');
       if (btn) btn.classList.remove('border-red-500');
 
@@ -1150,9 +1222,10 @@
       if (!keepClosed) closePropertyDropdown();
     }
 
-    function resetPropertySelection() {
+    function resetPropertySelection(preserveArea = false) {
       const hiddenInput = document.getElementById('selected-property-code');
       const label = document.getElementById('property-dropdown-label');
+      const areaSelect = document.getElementById('selected-area-id');
       const validationMsg = document.getElementById('property-validation-msg');
       const btn = document.getElementById('property-dropdown-btn');
       const badge = document.getElementById('active-property-badge');
@@ -1162,6 +1235,10 @@
         label.textContent = 'Choose a property...';
         label.classList.remove('text-charcoal', 'font-semibold');
         label.classList.add('text-stone-400');
+      }
+      if (!preserveArea && areaSelect) {
+        areaSelect.value = '';
+        renderPropertyOptions('');
       }
       if (validationMsg) validationMsg.classList.add('hidden');
       if (btn) btn.classList.remove('border-red-500');
@@ -1186,7 +1263,7 @@
       }
     });
 
-    // 7. INITIALIZE / RESET DEFAULT DATES (Tomorrow & +3 Days)
+    // 8. INITIALIZE / RESET DEFAULT DATES (Tomorrow & +3 Days)
     function setDefaultDates() {
       const checkinInput = document.getElementById('preview-checkin');
       const checkoutInput = document.getElementById('preview-checkout');
@@ -1239,10 +1316,14 @@
       return encodeURIComponent(roomsParam);
     }
 
-    // 8. CORE REDIRECT BUILDER TO TRIPLA BOOKING ENGINE (WITH INSTANT FEEDBACK)
+    // 9. CORE REDIRECT BUILDER TO TRIPLA BOOKING ENGINE (WITH &area_id={area_id})
     function redirectToTriplaProperty(propertyCode) {
       const prop = PROPERTY_LIST.find((p) => p.code === propertyCode);
       const propName = prop ? prop.name : 'Selected Property';
+
+      // Resolve area_id from property object or active Area dropdown
+      const areaSelectVal = document.getElementById('selected-area-id') ? document.getElementById('selected-area-id').value : '';
+      const resolvedAreaId = (prop && prop.areaId) ? prop.areaId : areaSelectVal;
 
       const submitBtn = document.getElementById('check-rates-submit-btn');
       const btnText = document.getElementById('check-rates-btn-text');
@@ -1266,6 +1347,10 @@
       const roomsParam = getTriplaRoomsParam(personRaw);
 
       let triplaUrl = `${window.location.pathname}?property_code=${encodeURIComponent(propertyCode)}&tripla_booking_widget_open=search`;
+
+      if (resolvedAreaId) {
+        triplaUrl += `&area_id=${encodeURIComponent(resolvedAreaId)}`;
+      }
 
       if (checkin && checkout) {
         triplaUrl += `&checkin=${checkin}&checkout=${checkout}`;
@@ -1298,10 +1383,10 @@
       redirectToTriplaProperty(propertyCode);
     }
 
-    // 9. HYDRATE OR RESET UI ON LOAD / BFCACHE RESTORE
+    // 10. HYDRATE OR RESET UI ON LOAD / BFCACHE RESTORE
     function syncUIState() {
       renderPropertyCards();
-      renderPropertyOptions();
+      renderPropertyOptions('');
       renderConciergeBotOptions();
       setDefaultDates();
 
@@ -1330,13 +1415,22 @@
       }
 
       // Hydrate UI to match active search redirect
+      if (params.has('area_id')) {
+        const areaFromUrl = params.get('area_id');
+        const areaSelect = document.getElementById('selected-area-id');
+        if (areaSelect && AREA_DIRECTORY[areaFromUrl]) {
+          areaSelect.value = areaFromUrl;
+          renderPropertyOptions(areaFromUrl);
+        }
+      }
+
       if (params.has('property_code')) {
         const codeFromUrl = params.get('property_code');
         selectProperty(codeFromUrl, true);
         const prop = PROPERTY_LIST.find((p) => p.code === codeFromUrl);
         const badge = document.getElementById('active-property-badge');
         if (prop && badge) {
-          badge.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>Active Engine: <strong class="text-charcoal">${prop.name}</strong>`;
+          badge.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>Active Engine: <strong class="text-charcoal">${prop.name} (${prop.location})</strong>`;
         }
       }
 

@@ -65,9 +65,10 @@
       background: #B45309;
     }
 
-    /* Suppress native Tripla floating chat bubble when in booking-only mode */
-    body:not(.triplabot-unlocked) iframe[src*="tripla.jp"][style*="fixed"],
-    body:not(.triplabot-unlocked) div[style*="z-index: 2147483647"] {
+    /* Suppress native Tripla floating chat bubble ONLY when explicitly tagged as bot/chat */
+    body:not(.triplabot-unlocked) [id*="triplabot"],
+    body:not(.triplabot-unlocked) [class*="triplabot"],
+    body:not(.triplabot-unlocked) iframe[src*="triplabot"] {
       display: none !important;
       opacity: 0 !important;
       pointer-events: none !important;
@@ -922,45 +923,37 @@
       }
     }
 
-    // 2. ACTIVE SWEEPER: HIDE NATIVE TRIPLABOT BUBBLE IN BOOKING-ONLY MODE
-    function startNativeBotSweeper() {
+    // 2. SMART BOT SWEEPER: ONLY RUN FOR BOT-ENABLED PROPERTIES IN BOOKING-ONLY MODE
+    function startNativeBotSweeper(activePropertyCode) {
       if (document.body.classList.contains('triplabot-unlocked')) return;
+
+      // Check if the active property actually has TriplaBot enabled
+      const activeProp = PROPERTY_LIST.find((p) => p.code === activePropertyCode);
+      if (!activeProp || !activeProp.hasBot) {
+        // Property has NO TriplaBot (Wedha Villa, Anggavana, Grace Hotel) -> Do NOT sweep anything!
+        return;
+      }
 
       const hideFloatingBotElements = () => {
         if (document.body.classList.contains('triplabot-unlocked')) return;
 
-        document.querySelectorAll('body > div, body > iframe, [id*="tripla"], [class*="tripla"]').forEach((el) => {
+        // Only target elements specifically related to TriplaBot / Chat, NEVER TriplaBook
+        document.querySelectorAll('[id*="tripla-bot"], [class*="tripla-bot"], [id*="triplabot"], [class*="triplabot"], iframe[src*="triplabot"], iframe[src*="bot.tripla"]').forEach((el) => {
           if (
             el.id === 'custom-concierge-widget' ||
             el.id === 'concierge-transition-overlay' ||
             el.id === 'booking-loading-overlay' ||
-            el.closest('#custom-concierge-widget')
+            el.closest('#custom-concierge-widget') ||
+            (el.id && /booking/i.test(el.id)) ||
+            (typeof el.className === 'string' && /booking/i.test(el.className))
           ) {
             return;
           }
 
-          const style = window.getComputedStyle(el);
-          const rect = el.getBoundingClientRect();
-
-          const isFixedBottomRight =
-            style.position === 'fixed' &&
-            rect.width > 0 &&
-            rect.width < 450 &&
-            rect.height > 0 &&
-            rect.height < 350 &&
-            rect.bottom >= window.innerHeight - 160 &&
-            rect.right >= window.innerWidth - 160;
-
-          const isBotIdentifier =
-            (el.id && /bot|chat|concierge/i.test(el.id)) ||
-            (typeof el.className === 'string' && /bot|chat|concierge/i.test(el.className));
-
-          if (isFixedBottomRight || isBotIdentifier) {
-            el.style.setProperty('display', 'none', 'important');
-            el.style.setProperty('visibility', 'hidden', 'important');
-            el.style.setProperty('opacity', '0', 'important');
-            el.style.setProperty('pointer-events', 'none', 'important');
-          }
+          el.style.setProperty('display', 'none', 'important');
+          el.style.setProperty('visibility', 'hidden', 'important');
+          el.style.setProperty('opacity', '0', 'important');
+          el.style.setProperty('pointer-events', 'none', 'important');
         });
       };
 
@@ -1063,7 +1056,7 @@
         attempts++;
 
         let triplaLauncher = document.querySelector(
-          '#tripla-bot-launcher, [id*="tripla-bot"] button, [class*="tripla-bot"]'
+          '#tripla-bot-launcher, [id*="tripla-bot"] button, [class*="tripla-bot"], [id*="triplabot"] button, [class*="triplabot"]'
         );
 
         if (!triplaLauncher) {
@@ -1117,14 +1110,12 @@
         );
         if (bookingModal) {
           observer.disconnect();
-          // Give iframe a brief moment to paint before fading out our loading overlay
           setTimeout(finalizeBookingOpen, 900);
         }
       });
 
       observer.observe(document.body, { childList: true, subtree: true });
 
-      // Safety fallback after 12 seconds so loader never gets stuck on network errors
       setTimeout(() => {
         observer.disconnect();
         finalizeBookingOpen();
@@ -1353,8 +1344,8 @@
         return;
       }
 
-      // Enforce native bot suppression whenever not in explicit chat mode
-      startNativeBotSweeper();
+      // Enforce native bot suppression ONLY if active property has TriplaBot
+      startNativeBotSweeper(window.__ACTIVE_TRIPLA_CODE__);
 
       // If page was refreshed or has no search params, enforce clean initial state
       if (window.__IS_CLEAN_RELOAD__ || !params.has('tripla_booking_widget_open')) {

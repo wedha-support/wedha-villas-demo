@@ -77,8 +77,8 @@
   </style>
 
   <!-- ===================================================================== -->
-  <!-- [INJECTION ZONE 1 - DYNAMIC] TRIPLA MULTI-PROPERTY SDK LOADER         -->
-  <!-- Automatically loads the selected property's Tripla Bot Code           -->
+  <!-- [INJECTION ZONE 1 - DYNAMIC] TRIPLA MULTI-PROPERTY SDK & RESET GUARD  -->
+  <!-- Resets URL & UI to pristine initial state whenever browser refreshes  -->
   <!-- ===================================================================== -->
   <script>
     (function loadDynamicTriplaSDK() {
@@ -89,6 +89,19 @@
       };
 
       const DEFAULT_PROPERTY_CODE = '0196ee07-8a09-77db-8b97-f6933e8c5980';
+
+      // Detect if user pressed Refresh / Reload (F5, Ctrl+R, or browser reload button)
+      const navEntries = performance.getEntriesByType ? performance.getEntriesByType('navigation') : [];
+      const isPageReload = (navEntries.length > 0 && navEntries[0].type === 'reload') ||
+                           (window.performance && window.performance.navigation && window.performance.navigation.type === 1);
+
+      window.__IS_CLEAN_RELOAD__ = Boolean(isPageReload);
+
+      // If reloaded with query parameters, immediately strip URL back to clean initial state
+      if (isPageReload && window.location.search) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+
       const urlParams = new URLSearchParams(window.location.search);
       const requestedCode = urlParams.get('property_code');
 
@@ -104,6 +117,15 @@
       sdkScript.src = 'https://tripla.jp/sdk/javascript/tripla.min.js';
       sdkScript.setAttribute('data-triplabot-code', activeBotCode);
       document.head.appendChild(sdkScript);
+
+      // Also clean URL silently 1.5s after Tripla SDK catches the search trigger so any future refresh is pristine
+      if (!isPageReload && urlParams.has('tripla_booking_widget_open')) {
+        window.addEventListener('load', () => {
+          setTimeout(() => {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }, 1500);
+        });
+      }
     })();
   </script>
   <!-- ===================================================================== -->
@@ -218,7 +240,7 @@
         <!-- TRIPLA MULTI-PROPERTY SEARCH BAR                                      -->
         <!-- ===================================================================== -->
         <div id="booking-engine-slot" class="w-full widget-safe-zone">
-          <form onsubmit="handleTriplaSearch(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end">
+          <form id="multi-property-search-form" onsubmit="handleTriplaSearch(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end">
 
             <!-- 1. Scrollable Property Selector Dropdown (3 Cols) -->
             <div class="sm:col-span-2 lg:col-span-3 relative" id="property-dropdown-wrapper">
@@ -282,7 +304,7 @@
               />
             </div>
 
-            <!-- 4. Person / Pax Count (1.5 -> 1 Col or 2 Cols) -->
+            <!-- 4. Person / Pax Count (1 Col) -->
             <div class="lg:col-span-1">
               <label for="preview-guests" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1.5">
                 Person
@@ -671,6 +693,30 @@
       if (!keepClosed) closePropertyDropdown();
     }
 
+    function resetPropertySelection() {
+      const hiddenInput = document.getElementById('selected-property-code');
+      const label = document.getElementById('property-dropdown-label');
+      const validationMsg = document.getElementById('property-validation-msg');
+      const btn = document.getElementById('property-dropdown-btn');
+      const badge = document.getElementById('active-property-badge');
+
+      if (hiddenInput) hiddenInput.value = '';
+      if (label) {
+        label.textContent = 'Choose a property...';
+        label.classList.remove('text-charcoal', 'font-semibold');
+        label.classList.add('text-stone-400');
+      }
+      if (validationMsg) validationMsg.classList.add('hidden');
+      if (btn) btn.classList.remove('border-red-500');
+      if (badge) badge.textContent = 'Powered by Tripla Booking Engine';
+
+      document.querySelectorAll('.property-option-item').forEach((item) => {
+        item.classList.remove('bg-amber-50/60');
+        const icon = item.querySelector('.check-icon');
+        if (icon) icon.classList.add('hidden');
+      });
+    }
+
     // Close dropdown when clicking outside
     document.addEventListener('click', (e) => {
       const wrapper = document.getElementById('property-dropdown-wrapper');
@@ -679,8 +725,8 @@
       }
     });
 
-    // 3. INITIALIZE DATES (Tomorrow & +3 Days)
-    (function initPreviewDates() {
+    // 3. INITIALIZE / RESET DEFAULT DATES (Tomorrow & +3 Days)
+    function setDefaultDates() {
       const checkinInput = document.getElementById('preview-checkin');
       const checkoutInput = document.getElementById('preview-checkout');
       if (!checkinInput || !checkoutInput) return;
@@ -694,13 +740,12 @@
       const formatISO = (dateObj) => dateObj.toISOString().split('T')[0];
 
       checkinInput.min = formatISO(today);
+      checkoutInput.min = formatISO(tomorrow);
 
-      if (!window.location.search.includes('checkin')) {
+      if (window.__IS_CLEAN_RELOAD__ || !window.location.search.includes('checkin')) {
         checkinInput.value = formatISO(tomorrow);
         checkoutInput.value = formatISO(checkoutDay);
       }
-
-      checkoutInput.min = formatISO(tomorrow);
 
       checkinInput.addEventListener('change', () => {
         if (checkinInput.value) {
@@ -712,7 +757,7 @@
           }
         }
       });
-    })();
+    }
 
     // Auto-scroll to widget
     function scrollToWidget() {
@@ -778,13 +823,24 @@
       redirectToTriplaProperty(propertyCode);
     }
 
-    // 6. HYDRATE UI FROM URL PARAMS ON LOAD
-    window.addEventListener('DOMContentLoaded', () => {
+    // 6. HYDRATE OR RESET UI ON LOAD / BFCACHE RESTORE
+    function syncUIState() {
       renderPropertyOptions();
+      setDefaultDates();
 
       const params = new URLSearchParams(window.location.search);
 
-      // Sync selected property if present in URL
+      // If page was refreshed or has no search params, enforce clean initial state
+      if (window.__IS_CLEAN_RELOAD__ || !params.has('tripla_booking_widget_open')) {
+        resetPropertySelection();
+        const guestSelect = document.getElementById('preview-guests');
+        const couponInput = document.getElementById('preview-coupon');
+        if (guestSelect) guestSelect.value = '2';
+        if (couponInput) couponInput.value = '';
+        return;
+      }
+
+      // Otherwise hydrate UI to match active search redirect
       if (params.has('property_code')) {
         const codeFromUrl = params.get('property_code');
         selectProperty(codeFromUrl, true);
@@ -817,6 +873,17 @@
         } catch (e) {
           // Ignore malformed rooms parameter
         }
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', syncUIState);
+
+    // Handle browser back/forward cache (bfcache) restoration
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) {
+        window.__IS_CLEAN_RELOAD__ = true;
+        window.history.replaceState({}, document.title, window.location.pathname);
+        syncUIState();
       }
     });
   </script>

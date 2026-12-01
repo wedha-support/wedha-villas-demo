@@ -65,6 +65,16 @@
       background: #B45309;
     }
 
+    /* Hide native TriplaBot floating launcher until guest explicitly picks a chat property */
+    body:not(.triplabot-unlocked) #tripla-bot-launcher,
+    body:not(.triplabot-unlocked) [id*="tripla-bot"],
+    body:not(.triplabot-unlocked) [class*="tripla-bot-launcher"],
+    body:not(.triplabot-unlocked) iframe[title*="chat" i][src*="tripla"] {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      visibility: hidden !important;
+    }
+
     @keyframes pulseBorder {
       0% { box-shadow: 0 0 0 0 rgba(180, 83, 9, 0.55); }
       70% { box-shadow: 0 0 0 14px rgba(180, 83, 9, 0); }
@@ -78,7 +88,6 @@
 
   <!-- ===================================================================== -->
   <!-- [INJECTION ZONE 1 - DYNAMIC] TRIPLA MULTI-PROPERTY SDK & RESET GUARD  -->
-  <!-- Resets URL & UI to pristine initial state whenever browser refreshes  -->
   <!-- ===================================================================== -->
   <script>
     (function loadDynamicTriplaSDK() {
@@ -94,25 +103,30 @@
 
       const DEFAULT_PROPERTY_CODE = '0196ee07-8a09-77db-8b97-f6933e8c5980';
 
-      // Detect if user pressed Refresh / Reload (F5, Ctrl+R, or browser reload button)
+      // Detect browser Reload (F5, Ctrl+R, or reload button)
       const navEntries = performance.getEntriesByType ? performance.getEntriesByType('navigation') : [];
       const isPageReload = (navEntries.length > 0 && navEntries[0].type === 'reload') ||
                            (window.performance && window.performance.navigation && window.performance.navigation.type === 1);
 
       window.__IS_CLEAN_RELOAD__ = Boolean(isPageReload);
 
-      // If reloaded with query parameters, immediately strip URL back to clean initial state
+      // Immediately strip URL back to clean initial state on browser reload
       if (isPageReload && window.location.search) {
         window.history.replaceState({}, document.title, window.location.pathname);
       }
 
       const urlParams = new URLSearchParams(window.location.search);
-      const requestedCode = urlParams.get('property_code');
+      const requestedBookingCode = urlParams.get('property_code');
+      const requestedChatCode = urlParams.get('open_chat');
 
-      // Validate requested code against known properties, fallback to default
-      const activeBotCode = (requestedCode && PROPERTIES[requestedCode])
-        ? requestedCode
-        : DEFAULT_PROPERTY_CODE;
+      // Determine active Tripla Bot Code (prioritize chat request if present, else booking property)
+      let activeBotCode = DEFAULT_PROPERTY_CODE;
+      if (requestedChatCode && PROPERTIES[requestedChatCode]) {
+        activeBotCode = requestedChatCode;
+        window.__PENDING_CHAT_PROPERTY__ = requestedChatCode;
+      } else if (requestedBookingCode && PROPERTIES[requestedBookingCode]) {
+        activeBotCode = requestedBookingCode;
+      }
 
       window.__ACTIVE_TRIPLA_CODE__ = activeBotCode;
 
@@ -121,20 +135,25 @@
       sdkScript.src = 'https://tripla.jp/sdk/javascript/tripla.min.js';
       sdkScript.setAttribute('data-triplabot-code', activeBotCode);
       document.head.appendChild(sdkScript);
-
-      // Clean URL silently 1.5s after Tripla SDK catches the search trigger
-      if (!isPageReload && urlParams.has('tripla_booking_widget_open')) {
-        window.addEventListener('load', () => {
-          setTimeout(() => {
-            window.history.replaceState({}, document.title, window.location.pathname);
-          }, 1500);
-        });
-      }
     })();
   </script>
   <!-- ===================================================================== -->
 </head>
 <body class="bg-ivory text-charcoal font-sans antialiased selection:bg-gold selection:text-white">
+
+  <!-- Smooth Transition Overlay (Shown when connecting to a property's TriplaBot) -->
+  <div id="concierge-transition-overlay" class="hidden fixed inset-0 z-[9999] bg-charcoal/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-stone-200 px-6 py-5 max-w-sm w-full text-center">
+      <div class="w-12 h-12 rounded-full bg-gold/10 text-gold flex items-center justify-center mx-auto mb-3">
+        <i class="fa-solid fa-comments fa-beat text-lg"></i>
+      </div>
+      <p class="text-xs font-bold uppercase tracking-widest text-gold">Live Concierge</p>
+      <h3 id="concierge-transition-title" class="font-serif text-lg font-bold text-charcoal mt-1">
+        Connecting to Property...
+      </h3>
+      <p class="text-xs text-stone-500 mt-1">Please wait while we launch your private assistant.</p>
+    </div>
+  </div>
 
   <!-- Top Announcement Bar -->
   <div class="bg-charcoal text-stone-200 text-xs py-2 px-4 text-center tracking-wider uppercase">
@@ -690,7 +709,7 @@
         <div>
           <span class="font-serif text-2xl font-bold text-white block">Wedha Collection</span>
           <p class="text-sm text-stone-400 mt-3 leading-relaxed">
-            A multi-property luxury hospitality portal integrated with Tripla Booking Engine for seamless cross-property reservations.
+            A multi-property luxury hospitality portal integrated with Tripla Booking Engine &amp; TriplaBot AI Concierge for seamless guest experiences.
           </p>
         </div>
 
@@ -722,7 +741,57 @@
   </footer>
 
   <!-- ===================================================================== -->
-  <!-- JAVASCRIPT: MULTI-PROPERTY DROPDOWN & TRIPLA REDIRECT ENGINE          -->
+  <!-- DECOUPLED FLOATING CONCIERGE WIDGET (FOR TRIPLABOT PROPERTIES)         -->
+  <!-- ===================================================================== -->
+  <div id="custom-concierge-widget" class="fixed bottom-6 right-6 z-50 flex flex-col items-end">
+    <!-- Property Chat Selector Popover -->
+    <div
+      id="concierge-popover"
+      class="hidden mb-3 w-80 bg-white rounded-2xl shadow-2xl border border-stone-200 overflow-hidden transition-all"
+    >
+      <div class="bg-charcoal text-white px-4 py-3.5 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400 block">Virtual Concierge</span>
+          <h4 class="font-serif text-sm font-bold leading-snug mt-0.5">Which property would you like to chat with?</h4>
+        </div>
+        <button
+          type="button"
+          onclick="toggleConciergePopover(false)"
+          aria-label="Close Chat Menu"
+          class="text-stone-400 hover:text-white p-1 transition cursor-pointer"
+        >
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <div id="concierge-bot-options" class="p-2.5 space-y-1.5 bg-ivory max-h-72 overflow-y-auto">
+        <!-- Populated dynamically with TriplaBot-enabled properties -->
+      </div>
+
+      <div class="px-4 py-2 bg-stone-100 border-t border-stone-200/80 text-[11px] text-stone-500 flex items-center justify-between">
+        <span>Instant AI &amp; Concierge Support</span>
+        <span class="font-semibold text-gold">TriplaBot</span>
+      </div>
+    </div>
+
+    <!-- Floating Trigger Button -->
+    <button
+      type="button"
+      id="concierge-floating-btn"
+      onclick="toggleConciergePopover()"
+      class="group bg-charcoal hover:bg-gold text-white rounded-full shadow-2xl border border-amber-400/30 px-4 py-3.5 flex items-center gap-2.5 transition-all duration-300 cursor-pointer"
+    >
+      <span class="relative flex h-3 w-3">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+        <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+      </span>
+      <i class="fa-solid fa-comments text-base text-amber-300 group-hover:text-white transition"></i>
+      <span class="text-xs font-semibold tracking-wide pr-0.5">Live Chat</span>
+    </button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: MULTI-PROPERTY DROPDOWN, DOM WATCHER & TRIPLABOT ROUTER   -->
   <!-- ===================================================================== -->
   <script>
     // 1. MASTER PROPERTY DIRECTORY (7 Properties Active)
@@ -730,37 +799,44 @@
       {
         code: '0196ee07-8a09-77db-8b97-f6933e8c5980',
         name: 'Wedha Villa Demo',
-        location: 'Ubud, Bali'
+        location: 'Ubud, Bali',
+        hasBot: false
       },
       {
         code: '019730a8-3441-7a61-b643-cce1ac4bd7bf',
         name: 'Caza Liza by the Sea',
-        location: 'Coastal Oceanfront'
+        location: 'Coastal Oceanfront',
+        hasBot: true
       },
       {
         code: '019aa46a-17d1-78de-8dc9-61417ee7e5c3',
         name: 'Caroline Luxe Villas',
-        location: 'Private Luxury Estate'
+        location: 'Private Luxury Estate',
+        hasBot: true
       },
       {
         code: '019730a9-1256-7d14-8969-d3d89e081b00',
         name: 'Grand Dhany Hotel',
-        location: 'Grand Luxury Resort'
+        location: 'Grand Luxury Resort',
+        hasBot: true
       },
       {
         code: '019730a8-cd2a-7898-826c-9e33d942a207',
         name: 'Anggavana Villa',
-        location: 'Tropical Sanctuary'
+        location: 'Tropical Sanctuary',
+        hasBot: false
       },
       {
         code: '019730aa-9333-75c0-b05f-b01e8cb3af4d',
         name: 'The SR Royal Haze',
-        location: 'Highland Mist Resort'
+        location: 'Highland Mist Resort',
+        hasBot: true
       },
       {
         code: '0199606d-4a8b-7769-b412-429cea72f919',
         name: 'Grace Hotel Demo',
-        location: 'Boutique City Hotel'
+        location: 'Boutique City Hotel',
+        hasBot: false
       }
     ];
 
@@ -792,6 +868,120 @@
           <i class="fa-solid fa-check text-gold text-xs hidden check-icon"></i>
         </button>
       `).join('');
+    }
+
+    // 3. RENDER DECOUPLED TRIPLABOT CONCIERGE OPTIONS
+    function renderConciergeBotOptions() {
+      const container = document.getElementById('concierge-bot-options');
+      if (!container) return;
+
+      const botProperties = PROPERTY_LIST.filter((p) => p.hasBot);
+      container.innerHTML = botProperties.map((prop) => `
+        <button
+          type="button"
+          onclick="launchPropertyTriplaBot('${prop.code}')"
+          class="w-full text-left bg-white hover:bg-amber-50 border border-stone-200/90 hover:border-gold rounded-xl px-3.5 py-2.5 transition flex items-center justify-between gap-2.5 shadow-sm cursor-pointer group"
+        >
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-full bg-gold/10 text-gold group-hover:bg-gold group-hover:text-white flex items-center justify-center shrink-0 transition">
+              <i class="fa-solid fa-headset text-xs"></i>
+            </div>
+            <div class="truncate">
+              <span class="block text-xs font-bold text-charcoal truncate">${prop.name}</span>
+              <span class="block text-[10px] text-stone-400 truncate">${prop.location}</span>
+            </div>
+          </div>
+          <i class="fa-solid fa-chevron-right text-[10px] text-stone-400 group-hover:text-gold transition"></i>
+        </button>
+      `).join('');
+    }
+
+    function toggleConciergePopover(forceState) {
+      const popover = document.getElementById('concierge-popover');
+      if (!popover) return;
+      if (typeof forceState === 'boolean') {
+        popover.classList.toggle('hidden', !forceState);
+      } else {
+        popover.classList.toggle('hidden');
+      }
+    }
+
+    function launchPropertyTriplaBot(propertyCode) {
+      const prop = PROPERTY_LIST.find((p) => p.code === propertyCode);
+      const overlay = document.getElementById('concierge-transition-overlay');
+      const title = document.getElementById('concierge-transition-title');
+
+      if (title && prop) {
+        title.textContent = `Connecting to ${prop.name}...`;
+      }
+      if (overlay) {
+        overlay.classList.remove('hidden');
+      }
+
+      // Smooth redirect with ?open_chat parameter so SDK mounts clean for target property
+      setTimeout(() => {
+        window.location.href = `${window.location.pathname}?open_chat=${encodeURIComponent(propertyCode)}`;
+      }, 280);
+    }
+
+    // Auto-unlock & open TriplaBot window if redirected via ?open_chat=
+    function handlePendingChatLaunch() {
+      const pendingCode = window.__PENDING_CHAT_PROPERTY__;
+      if (!pendingCode) return;
+
+      document.body.classList.add('triplabot-unlocked');
+      const customWidget = document.getElementById('custom-concierge-widget');
+      if (customWidget) customWidget.classList.add('hidden');
+
+      let attempts = 0;
+      const maxAttempts = 40; // Up to 12 seconds polling
+      const chatPollInterval = setInterval(() => {
+        attempts++;
+        const launcher = document.querySelector('#tripla-bot-launcher, [id*="tripla-bot"] button, [class*="tripla-bot-launcher"]');
+        if (launcher) {
+          launcher.click();
+          clearInterval(chatPollInterval);
+          // Clean URL only AFTER TriplaBot has been clicked open
+          setTimeout(() => {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }, 800);
+        } else if (attempts >= maxAttempts) {
+          clearInterval(chatPollInterval);
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      }, 300);
+    }
+
+    // 4. WATCH DOM FOR TRIPLABOOK MODAL BEFORE CLEANING URL (FIXES 1-CLICK ISSUE)
+    function watchTriplaBookOpenAndCleanUrl() {
+      const params = new URLSearchParams(window.location.search);
+      if (!params.has('tripla_booking_widget_open')) return;
+
+      let cleaned = false;
+      const cleanUrlOnce = () => {
+        if (cleaned) return;
+        cleaned = true;
+        window.history.replaceState({}, document.title, window.location.pathname);
+      };
+
+      // Observe DOM for Tripla booking engine overlay/iframe injection
+      const observer = new MutationObserver(() => {
+        const bookingModal = document.querySelector(
+          'iframe[src*="tripla.jp/booking"], iframe[src*="booking.tripla"], [id*="tripla-booking"], [class*="tripla-booking-modal"]'
+        );
+        if (bookingModal) {
+          observer.disconnect();
+          setTimeout(cleanUrlOnce, 1000);
+        }
+      });
+
+      observer.observe(document.body, { childList: true, subtree: true });
+
+      // Safety fallback after 9 seconds so slow networks never lose the trigger
+      setTimeout(() => {
+        observer.disconnect();
+        cleanUrlOnce();
+      }, 9000);
     }
 
     function togglePropertyDropdown() {
@@ -837,7 +1027,6 @@
       if (validationMsg) validationMsg.classList.add('hidden');
       if (btn) btn.classList.remove('border-red-500');
 
-      // Highlight active check icon inside dropdown list
       document.querySelectorAll('.property-option-item').forEach((item) => {
         const icon = item.querySelector('.check-icon');
         if (item.getAttribute('data-prop-code') === prop.code) {
@@ -876,15 +1065,19 @@
       });
     }
 
-    // Close dropdown when clicking outside
+    // Close dropdowns when clicking outside
     document.addEventListener('click', (e) => {
       const wrapper = document.getElementById('property-dropdown-wrapper');
       if (wrapper && !wrapper.contains(e.target)) {
         closePropertyDropdown();
       }
+      const conciergeWrapper = document.getElementById('custom-concierge-widget');
+      if (conciergeWrapper && !conciergeWrapper.contains(e.target)) {
+        toggleConciergePopover(false);
+      }
     });
 
-    // 3. INITIALIZE / RESET DEFAULT DATES (Tomorrow & +3 Days)
+    // 5. INITIALIZE / RESET DEFAULT DATES (Tomorrow & +3 Days)
     function setDefaultDates() {
       const checkinInput = document.getElementById('preview-checkin');
       const checkoutInput = document.getElementById('preview-checkout');
@@ -918,7 +1111,6 @@
       });
     }
 
-    // Auto-scroll to widget
     function scrollToWidget() {
       const widgetSection = document.getElementById('booking-widget-section');
       const widgetCard = document.getElementById('booking-widget-card');
@@ -932,14 +1124,13 @@
       }
     }
 
-    // 4. MAP PERSON COUNT TO TRIPLA ROOMS ARRAY (Mode 1: No Kids / Bed Sharing)
     function getTriplaRoomsParam(personValue) {
       const count = parseInt(personValue, 10) || 2;
       const roomsParam = JSON.stringify([{ adults: count }]);
       return encodeURIComponent(roomsParam);
     }
 
-    // 5. CORE REDIRECT BUILDER TO TRIPLA BOOKING ENGINE
+    // 6. CORE REDIRECT BUILDER TO TRIPLA BOOKING ENGINE (1-CLICK TRIGGER)
     function redirectToTriplaProperty(propertyCode) {
       const checkinRaw = document.getElementById('preview-checkin').value;
       const checkoutRaw = document.getElementById('preview-checkout').value;
@@ -965,7 +1156,6 @@
       window.location.href = triplaUrl;
     }
 
-    // MAIN SEARCH BAR SUBMIT HANDLER
     function handleTriplaSearch(event) {
       event.preventDefault();
 
@@ -982,12 +1172,20 @@
       redirectToTriplaProperty(propertyCode);
     }
 
-    // 6. HYDRATE OR RESET UI ON LOAD / BFCACHE RESTORE
+    // 7. HYDRATE OR RESET UI ON LOAD / BFCACHE RESTORE
     function syncUIState() {
       renderPropertyOptions();
+      renderConciergeBotOptions();
       setDefaultDates();
 
       const params = new URLSearchParams(window.location.search);
+
+      // Handle TriplaBot direct chat launch if triggered
+      if (params.has('open_chat')) {
+        handlePendingChatLaunch();
+        resetPropertySelection();
+        return;
+      }
 
       // If page was refreshed or has no search params, enforce clean initial state
       if (window.__IS_CLEAN_RELOAD__ || !params.has('tripla_booking_widget_open')) {
@@ -999,7 +1197,7 @@
         return;
       }
 
-      // Otherwise hydrate UI to match active search redirect
+      // Hydrate UI to match active search redirect
       if (params.has('property_code')) {
         const codeFromUrl = params.get('property_code');
         selectProperty(codeFromUrl, true);
@@ -1033,11 +1231,13 @@
           // Ignore malformed rooms parameter
         }
       }
+
+      // Start watching DOM so URL cleans up ONLY after TriplaBook modal appears
+      watchTriplaBookOpenAndCleanUrl();
     }
 
     window.addEventListener('DOMContentLoaded', syncUIState);
 
-    // Handle browser back/forward cache (bfcache) restoration
     window.addEventListener('pageshow', (event) => {
       if (event.persisted) {
         window.__IS_CLEAN_RELOAD__ = true;
